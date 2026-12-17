@@ -173,21 +173,23 @@ export default function RoomsPage() {
 
   const filteredRooms = useMemo(() => {
     const search = searchTerm.toLowerCase();
-    return rooms.filter((room) => {
-      const matchesSearch =
-        room.name.toLowerCase().includes(search) ||
-        room.propertyName.toLowerCase().includes(search) ||
-        room.type.toLowerCase().includes(search);
-      const matchesRoomType = roomTypeFilter === "all" || room.type === roomTypeFilter;
-      const matchesStatus =
-        statusFilters.length === 0 ||
-        roomStatusFilters.some(
-          (filter) =>
-            statusFilters.includes(filter.value) &&
-            filter.statuses.some((status) => status === room.status),
-        );
-      return matchesSearch && matchesRoomType && matchesStatus;
-    });
+    return rooms
+      .filter((room) => {
+        const matchesSearch =
+          room.name.toLowerCase().includes(search) ||
+          room.propertyName.toLowerCase().includes(search) ||
+          room.type.toLowerCase().includes(search);
+        const matchesRoomType = roomTypeFilter === "all" || room.type === roomTypeFilter;
+        const matchesStatus =
+          statusFilters.length === 0 ||
+          roomStatusFilters.some(
+            (filter) =>
+              statusFilters.includes(filter.value) &&
+              filter.statuses.some((status) => status === room.status),
+          );
+        return matchesSearch && matchesRoomType && matchesStatus;
+      })
+      .sort((a, b) => Number(b.status === "reserved") - Number(a.status === "reserved"));
   }, [rooms, searchTerm, roomTypeFilter, statusFilters]);
 
   async function updateRoomStatus(roomId: string, status: RoomStatus) {
