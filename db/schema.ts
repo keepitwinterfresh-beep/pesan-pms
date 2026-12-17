@@ -129,6 +129,7 @@ export const bookings = sqliteTable('bookings', {
   totalAmount: integer('total_amount').notNull(),
   paymentStatus: text('payment_status').notNull().default('pending'),
   bookingStatus: text('booking_status').notNull().default('confirmed'),
+  source: text('source').notNull().default('direct'),
   notes: text('notes'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),

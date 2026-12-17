@@ -58,6 +58,14 @@ try {
       UPDATE rooms SET status = 'occupied_clean' WHERE status = 'occupied';
     `);
   }
+  if (sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bookings'").get()) {
+    const hasBookingSource = sqlite
+      .prepare("SELECT 1 FROM pragma_table_info('bookings') WHERE name = 'source'")
+      .get();
+    if (!hasBookingSource) {
+      sqlite.exec("ALTER TABLE bookings ADD COLUMN source TEXT NOT NULL DEFAULT 'direct'");
+    }
+  }
 
   console.log(`Successfully connected to SQLite database at ${dbPath}`);
 } catch (error) {

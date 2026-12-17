@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAppMode } from "@/components/app-mode-provider";
 
-const bookings: {
+type BookingOption = {
   id: string;
   guest: string;
   property: string;
@@ -35,14 +35,38 @@ const bookings: {
   checkOut: string;
   totalAmount: number;
   balanceDue: number;
-  status: string;
-}[] = [];
+};
 
-const guests: { id: number; name: string; email: string }[] = [];
+type GuestOption = {
+  id: string;
+  name: string;
+  email: string | null;
+};
+
+type PaymentOptionsResponse = {
+  bookings?: Array<{
+    id: string;
+    guestName: string;
+    propertyName: string;
+    roomName: string;
+    checkIn: string;
+    checkOut: string;
+    totalAmount: number;
+  }>;
+  error?: string;
+};
+
+type ContactsResponse = {
+  contacts?: GuestOption[];
+  error?: string;
+};
 
 export default function NewPaymentPage() {
   const router = useRouter();
   const { mode } = useAppMode();
+  const [bookings, setBookings] = useState<BookingOption[]>([]);
+  const [guests, setGuests] = useState<GuestOption[]>([]);
+  const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentType, setPaymentType] = useState("booking");
   const [selectedBooking, setSelectedBooking] = useState<string | undefined>();
@@ -50,6 +74,54 @@ export default function NewPaymentPage() {
   const [paymentMethod, setPaymentMethod] = useState("credit_card");
   const [amount, setAmount] = useState("");
   const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPaymentOptions() {
+      if (mode !== "hotel") return;
+      try {
+        const [bookingResponse, contactResponse] = await Promise.all([
+          fetch("/api/bookings"),
+          fetch("/api/contacts"),
+        ]);
+        const [bookingResult, contactResult] = await Promise.all([
+          bookingResponse.json() as Promise<PaymentOptionsResponse>,
+          contactResponse.json() as Promise<ContactsResponse>,
+        ]);
+        if (!bookingResponse.ok) throw new Error(bookingResult.error || "Failed to load bookings");
+        if (!contactResponse.ok) throw new Error(contactResult.error || "Failed to load guests");
+        if (!Array.isArray(bookingResult.bookings) || !Array.isArray(contactResult.contacts)) {
+          throw new Error("Payment options could not be read");
+        }
+
+        if (!cancelled) {
+          setBookings(
+            bookingResult.bookings.map((booking) => ({
+              id: booking.id,
+              guest: booking.guestName,
+              property: booking.propertyName,
+              room: booking.roomName,
+              checkIn: booking.checkIn,
+              checkOut: booking.checkOut,
+              totalAmount: booking.totalAmount,
+              balanceDue: booking.totalAmount,
+            })),
+          );
+          setGuests(contactResult.contacts);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setErrorMessage(error instanceof Error ? error.message : "Failed to load payment options");
+        }
+      }
+    }
+
+    void loadPaymentOptions();
+    return () => {
+      cancelled = true;
+    };
+  }, [mode]);
   
   // Get booking details if selected
   const selectedBookingDetails = selectedBooking 
@@ -171,7 +243,7 @@ export default function NewPaymentPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {guests.map(guest => (
-                      <SelectItem key={guest.id} value={guest.id.toString()}>
+                      <SelectItem key={guest.id} value={guest.id}>
                         {guest.name} ({guest.email})
                       </SelectItem>
                     ))}
@@ -228,6 +300,11 @@ export default function NewPaymentPage() {
                 placeholder="0.00"
               />
             </div>
+            {errorMessage && (
+              <p role="alert" className="text-sm text-destructive">
+                {errorMessage}
+              </p>
+            )}
             
             <div className="space-y-2">
               <Label htmlFor="paymentMethod">Payment Method *</Label>
@@ -333,7 +410,7 @@ export default function NewPaymentPage() {
                   <span className="text-muted-foreground">Guest:</span>
                   <span className="font-medium">
                     {selectedBookingDetails?.guest || 
-                     (selectedGuest ? guests.find(g => g.id.toString() === selectedGuest)?.name : "-")}
+                     (selectedGuest ? guests.find(g => g.id === selectedGuest)?.name : "-")}
                   </span>
                 </div>
                 

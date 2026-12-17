@@ -22,7 +22,7 @@
 
 - **Dashboard Overview**: Get a quick glance at your property's performance
 - **Hotel and Business Modes**: Switch between hotel operations and business sales workflows
-- **Booking Management**: Handle reservations, check-ins, and check-outs
+- **Booking Management**: Create reservations and record sources such as Booking.com and Expedia manually
 - **Guest and Customer Management**: Store and manage guest or customer records
 - **Room Board**: View hotel rooms as cards or a list and track six housekeeping statuses
 - **Sales Management**: Record, search, and remove business sales
