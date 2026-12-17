@@ -73,8 +73,8 @@ type RoomActionResponse = {
 const statusColorClasses: Record<RoomStatus, string> = {
   occupied: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
   maintenance: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  reserved: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-  vacant_dirty: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
+  reserved: "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900",
+  vacant_dirty: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
   vacant_clean: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
 };
 
@@ -89,8 +89,8 @@ const cardStatusLabels: Record<RoomStatus, string> = {
 const cardGlowClasses: Record<RoomStatus, string> = {
   occupied: "border-red-500/60 shadow-[0_0_18px_rgba(239,68,68,0.28)]",
   maintenance: "border-blue-500/60 shadow-[0_0_18px_rgba(59,130,246,0.28)]",
-  reserved: "border-border shadow-sm",
-  vacant_dirty: "border-orange-500/60 shadow-[0_0_18px_rgba(249,115,22,0.28)]",
+  reserved: "border-zinc-900/60 shadow-[0_0_18px_rgba(24,24,27,0.24)] dark:border-zinc-100/60 dark:shadow-[0_0_18px_rgba(244,244,245,0.18)]",
+  vacant_dirty: "border-emerald-500/60 shadow-[0_0_18px_rgba(16,185,129,0.28)]",
   vacant_clean: "border-emerald-500/60 shadow-[0_0_18px_rgba(16,185,129,0.28)]",
 };
 
