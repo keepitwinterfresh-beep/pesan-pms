@@ -60,7 +60,6 @@ export default function AddRoomPage() {
   const [name, setName] = useState("");
   const [type, setType] = useState(roomTypes[0].value);
   const [capacity, setCapacity] = useState("1");
-  const [rate, setRate] = useState("");
   const [status, setStatus] = useState<RoomStatus>("vacant_clean");
   const [description, setDescription] = useState("");
   const [isLoadingProperties, setIsLoadingProperties] = useState(true);
@@ -115,7 +114,6 @@ export default function AddRoomPage() {
           name,
           type,
           capacity: Number(capacity),
-          rate: Number(rate),
           status,
           description: description.trim() || null,
         }),
@@ -227,20 +225,6 @@ export default function AddRoomPage() {
                 step="1"
                 value={capacity}
                 onChange={(event) => setCapacity(event.target.value)}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="rate">Price per night ($) *</Label>
-              <Input
-                id="rate"
-                type="number"
-                min="0"
-                max="100000000"
-                step="1"
-                value={rate}
-                onChange={(event) => setRate(event.target.value)}
                 required
               />
             </div>

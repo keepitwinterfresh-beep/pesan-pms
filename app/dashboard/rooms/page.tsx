@@ -118,6 +118,13 @@ function formatDate(date: string) {
   return new Date(`${date}T00:00:00`).toLocaleDateString();
 }
 
+function localDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function RoomsPage() {
   const { mode } = useAppMode();
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -126,6 +133,7 @@ export default function RoomsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [roomTypeFilter, setRoomTypeFilter] = useState("all");
   const [statusFilters, setStatusFilters] = useState<RoomStatusFilter[]>([]);
+  const [openStatusRoomId, setOpenStatusRoomId] = useState<string | null>(null);
   const [view, setView] = useState<"cards" | "list">("cards");
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -279,6 +287,46 @@ export default function RoomsPage() {
           ))}
         </SelectContent>
       </Select>
+    );
+  }
+
+  function renderCardStatusPicker(room: Room) {
+    return (
+      <Popover
+        open={openStatusRoomId === room.id}
+        onOpenChange={(open) => setOpenStatusRoomId(open ? room.id : null)}
+      >
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-auto p-0 hover:bg-transparent"
+            aria-label={`Change status for ${room.name}. Current status: ${cardStatusLabels[room.status]}`}
+          >
+            <Badge className={`${statusColorClasses[room.status]} cursor-pointer`}>
+              {cardStatusLabels[room.status]}
+            </Badge>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-44 p-1">
+          <div className="flex flex-col">
+            {ROOM_STATUSES.map((status) => (
+              <Button
+                key={status}
+                type="button"
+                variant="ghost"
+                className="justify-start"
+                onClick={() => {
+                  setOpenStatusRoomId(null);
+                  if (room.status !== status) void updateRoomStatus(room.id, status);
+                }}
+              >
+                {ROOM_STATUS_LABELS[status]}
+              </Button>
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
     );
   }
 
@@ -479,62 +527,42 @@ export default function RoomsPage() {
               {filteredRooms.map((room) => (
                 <Card
                   key={room.id}
-                  className={`overflow-hidden rounded-2xl border ${cardGlowClasses[room.status]}`}
+                  className={`overflow-hidden rounded-2xl border ${cardGlowClasses[room.status]} ${
+                    room.status === "occupied" && room.checkOutDate === localDate(new Date())
+                      ? "motion-safe:animate-pulse border-red-500 shadow-[0_0_22px_rgba(239,68,68,0.65)]"
+                      : ""
+                  }`}
                 >
-                  <CardHeader className="p-4 pb-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-muted p-3">
-                          <BedDouble className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <CardTitle className="text-base">{room.name}</CardTitle>
-                          <CardDescription>{room.propertyName}</CardDescription>
-                        </div>
+                  <CardHeader className="p-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <CardTitle className="text-base">{room.name}</CardTitle>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {renderCardStatusPicker(room)}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label={`Delete ${room.name}`}
+                          onClick={() => void deleteRoom(room)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
                       </div>
-                      <Badge className={statusColorClasses[room.status]}>
-                        {cardStatusLabels[room.status]}
-                      </Badge>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-3 p-4 pt-0">
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                      <div>
-                        <p className="text-muted-foreground">Bed Type</p>
-                        <p className="font-medium">{room.type}</p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Capacity</p>
-                        <p className="font-medium">{room.capacity} guests</p>
-                      </div>
-                      <div className="col-span-2">
-                        <p className="text-muted-foreground">Rate</p>
-                        {renderRateEditor(room)}
-                      </div>
-                    </div>
+                  <CardContent className="space-y-1 p-2 pt-0">
+                    <p className="text-sm text-muted-foreground">
+                      {room.type} · {room.capacity} guests
+                    </p>
                     {room.status === "occupied" ? (
-                      <div className="rounded-lg bg-muted/50 px-3 py-2 text-sm">
-                        <p className="text-muted-foreground">Current guest</p>
-                        <p className="font-medium">
-                          {room.currentGuestName ?? "No linked booking"}
-                        </p>
-                        <p className="text-muted-foreground">
-                          Check-out: {room.checkOutDate ? formatDate(room.checkOutDate) : "Not available"}
-                        </p>
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 rounded-md bg-muted/50 px-2 py-1 text-xs">
+                        <span className="font-medium">{room.currentGuestName ?? "No linked booking"}</span>
+                        <span className="text-muted-foreground">
+                          Out: {room.checkOutDate ? formatDate(room.checkOutDate) : "Not available"}
+                        </span>
                       </div>
                     ) : null}
-                    <div className="flex items-center gap-2">
-                      {renderStatusSelect(room)}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        aria-label={`Delete ${room.name}`}
-                        onClick={() => void deleteRoom(room)}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </div>
                   </CardContent>
                 </Card>
               ))}

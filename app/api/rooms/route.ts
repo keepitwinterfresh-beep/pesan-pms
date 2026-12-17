@@ -12,7 +12,7 @@ const roomInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
   type: z.enum(["K", "Q", "DB"]),
   capacity: z.number().int().min(1).max(1000),
-  rate: z.number().int().min(0).max(100000000),
+  rate: z.number().int().min(0).max(100000000).default(0),
   status: z.enum(ROOM_STATUSES),
   description: z.string().trim().max(2000).nullable().optional(),
 });

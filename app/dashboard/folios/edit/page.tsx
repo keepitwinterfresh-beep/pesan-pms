@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { Printer } from "lucide-react";
 import { useAppMode } from "@/components/app-mode-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -89,6 +90,7 @@ export default function EditFolioPage() {
   const [checkOut, setCheckOut] = useState("");
   const [guest, setGuest] = useState<GuestForm>(emptyGuest);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [isLoadingPayments, setIsLoadingPayments] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [paymentNotes, setPaymentNotes] = useState("");
@@ -185,8 +187,10 @@ export default function EditFolioPage() {
     async function loadPayments() {
       if (!selectedId || mode !== "hotel") {
         setPayments([]);
+        setIsLoadingPayments(false);
         return;
       }
+      setIsLoadingPayments(true);
       try {
         const response = await fetch(`/api/payments?bookingId=${encodeURIComponent(selectedId)}`);
         const result = await response.json();
@@ -197,6 +201,8 @@ export default function EditFolioPage() {
         if (!cancelled) {
           setErrorMessage(error instanceof Error ? error.message : "Failed to load payment records");
         }
+      } finally {
+        if (!cancelled) setIsLoadingPayments(false);
       }
     }
     void loadPayments();
@@ -309,6 +315,16 @@ export default function EditFolioPage() {
     }
   }
 
+  function printFolio() {
+    document.body.classList.add("folio-print-mode");
+    window.addEventListener(
+      "afterprint",
+      () => document.body.classList.remove("folio-print-mode"),
+      { once: true },
+    );
+    window.print();
+  }
+
   if (mode !== "hotel") {
     return (
       <Card>
@@ -322,13 +338,22 @@ export default function EditFolioPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <>
+    <div className="space-y-6 print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-medium">Edit Folio</h1>
           <p className="text-sm text-muted-foreground">Update a guest stay, record payments, or check out.</p>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={printFolio}
+            disabled={!selectedFolio || isLoadingPayments}
+          >
+            <Printer className="mr-2 h-4 w-4" />
+            {isLoadingPayments ? "Loading payments..." : "Print Guest & Payments"}
+          </Button>
           <Button variant="outline" asChild><Link href="/dashboard/folios/new">New Folio</Link></Button>
           <Button
             variant="destructive"
@@ -556,5 +581,92 @@ export default function EditFolioPage() {
         </>
       )}
     </div>
+    {selectedFolio && (
+      <section id="folio-print" className="hidden print:block text-black">
+        <header className="mb-6 border-b pb-4">
+          <h1 className="text-2xl font-bold">Guest Folio</h1>
+          <p className="text-sm">
+            {selectedFolio.propertyName} · Folio {selectedFolio.id.slice(0, 8).toUpperCase()}
+          </p>
+        </header>
+
+        <section className="mb-6">
+          <h2 className="mb-2 text-lg font-semibold">Guest information</h2>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <div><dt className="font-semibold">Name</dt><dd>{selectedFolio.guestName}</dd></div>
+            <div><dt className="font-semibold">Email</dt><dd>{selectedFolio.guestEmail || "—"}</dd></div>
+            <div><dt className="font-semibold">Phone</dt><dd>{selectedFolio.guestPhone || "—"}</dd></div>
+            <div>
+              <dt className="font-semibold">Address</dt>
+              <dd>
+                {[
+                  selectedFolio.guestAddress,
+                  selectedFolio.guestCity,
+                  selectedFolio.guestState,
+                  selectedFolio.guestZipCode,
+                  selectedFolio.guestCountry,
+                ].filter(Boolean).join(", ") || "—"}
+              </dd>
+            </div>
+            <div><dt className="font-semibold">ID type</dt><dd>{selectedFolio.guestIdType || "—"}</dd></div>
+            <div><dt className="font-semibold">ID number</dt><dd>{selectedFolio.guestIdNumber || "—"}</dd></div>
+            {selectedFolio.guestNotes && (
+              <div className="col-span-2"><dt className="font-semibold">Notes</dt><dd>{selectedFolio.guestNotes}</dd></div>
+            )}
+          </dl>
+        </section>
+
+        <section className="mb-6">
+          <h2 className="mb-2 text-lg font-semibold">Stay</h2>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <div><dt className="font-semibold">Room</dt><dd>{selectedFolio.roomName}</dd></div>
+            <div><dt className="font-semibold">Booking status</dt><dd>{selectedFolio.bookingStatus}</dd></div>
+            <div><dt className="font-semibold">Check-in</dt><dd>{formatDate(selectedFolio.checkIn)}</dd></div>
+            <div><dt className="font-semibold">Check-out</dt><dd>{formatDate(selectedFolio.checkOut)}</dd></div>
+            <div><dt className="font-semibold">Room total</dt><dd>${selectedFolio.totalAmount.toLocaleString()}</dd></div>
+            <div><dt className="font-semibold">Payment status</dt><dd>{selectedFolio.paymentStatus}</dd></div>
+          </dl>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-lg font-semibold">Payment history</h2>
+          {payments.length === 0 ? (
+            <p className="text-sm">No payments recorded for this folio.</p>
+          ) : (
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b">
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 pr-3">Method</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 pr-3">Notes</th>
+                  <th className="py-2 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.map((payment) => (
+                  <tr key={payment.id} className="border-b">
+                    <td className="py-2 pr-3">{new Date(payment.createdAt).toLocaleString()}</td>
+                    <td className="py-2 pr-3">{payment.method.replace(/_/g, " ")}</td>
+                    <td className="py-2 pr-3">{payment.status}</td>
+                    <td className="py-2 pr-3">{payment.notes || "—"}</td>
+                    <td className="py-2 text-right">${payment.amount.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th className="pt-3 text-left" colSpan={4}>Total paid</th>
+                  <th className="pt-3 text-right">
+                    ${payments.reduce((sum, payment) => sum + payment.amount, 0).toLocaleString()}
+                  </th>
+                </tr>
+              </tfoot>
+            </table>
+          )}
+        </section>
+      </section>
+    )}
+    </>
   );
 }
