@@ -9,6 +9,7 @@ import { requireAuth } from "@/lib/auth-server";
 
 const roomInputSchema = z.object({
   propertyId: z.string().uuid(),
+  name: z.string().trim().min(1).max(120),
   type: z.enum(["K", "Q", "DB"]),
   capacity: z.number().int().min(1).max(1000),
   rate: z.number().int().min(0).max(100000000),
@@ -109,18 +110,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Property not found" }, { status: 400 });
     }
 
-    const sameTypeRooms = await db
-      .select({ id: rooms.id })
-      .from(rooms)
-      .where(and(eq(rooms.propertyId, parsed.data.propertyId), eq(rooms.type, parsed.data.type)));
-
     const now = new Date();
     const [room] = await db
       .insert(rooms)
       .values({
         ...parsed.data,
         id: randomUUID(),
-        name: `${parsed.data.type}-${String(sameTypeRooms.length + 1).padStart(2, "0")}`,
         description: parsed.data.description ?? null,
         createdAt: now,
         updatedAt: now,

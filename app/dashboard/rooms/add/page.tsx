@@ -57,6 +57,7 @@ export default function AddRoomPage() {
   const { mode } = useAppMode();
   const [properties, setProperties] = useState<PropertyRecord[]>([]);
   const [selectedPropertyId, setSelectedPropertyId] = useState("");
+  const [name, setName] = useState("");
   const [type, setType] = useState(roomTypes[0].value);
   const [capacity, setCapacity] = useState("1");
   const [rate, setRate] = useState("");
@@ -111,6 +112,7 @@ export default function AddRoomPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           propertyId: activePropertyId,
+          name,
           type,
           capacity: Number(capacity),
           rate: Number(rate),
@@ -185,6 +187,18 @@ export default function AddRoomPage() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="name">Room name *</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="e.g. Room 1 or Ocean View"
+                maxLength={120}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="type">Bed type *</Label>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger id="type">
@@ -199,7 +213,7 @@ export default function AddRoomPage() {
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                A room code such as K-01 is generated automatically; no custom room name or photos are needed.
+                Choose K, Q, or DB for the bed type. Room photos are not required.
               </p>
             </div>
 
