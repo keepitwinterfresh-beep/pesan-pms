@@ -35,48 +35,10 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
-
-// Sample data for revenue by month
-const revenueByMonth = [
-  { month: "Jan", revenue: 12500, bookings: 25, avgPerBooking: 500 },
-  { month: "Feb", revenue: 13200, bookings: 28, avgPerBooking: 471 },
-  { month: "Mar", revenue: 14800, bookings: 32, avgPerBooking: 462 },
-  { month: "Apr", revenue: 16000, bookings: 35, avgPerBooking: 457 },
-  { month: "May", revenue: 17500, bookings: 38, avgPerBooking: 460 },
-  { month: "Jun", revenue: 19000, bookings: 42, avgPerBooking: 452 },
-  { month: "Jul", revenue: 21000, bookings: 45, avgPerBooking: 466 },
-  { month: "Aug", revenue: 22500, bookings: 48, avgPerBooking: 468 },
-  { month: "Sep", revenue: 19500, bookings: 40, avgPerBooking: 487 },
-  { month: "Oct", revenue: 18000, bookings: 38, avgPerBooking: 473 },
-  { month: "Nov", revenue: 15500, bookings: 32, avgPerBooking: 484 },
-  { month: "Dec", revenue: 17000, bookings: 36, avgPerBooking: 472 },
-];
-
-// Sample data for revenue by property
-const revenueByProperty = [
-  { property: "Sunset Villa", revenue: 45000, bookings: 95, avgPerBooking: 473 },
-  { property: "Mountain Lodge", revenue: 38000, bookings: 80, avgPerBooking: 475 },
-  { property: "Beach Resort", revenue: 62000, bookings: 125, avgPerBooking: 496 },
-  { property: "City Hotel", revenue: 52000, bookings: 120, avgPerBooking: 433 },
-  { property: "Riverside Cottage", revenue: 18500, bookings: 40, avgPerBooking: 462 },
-];
-
-// Sample data for revenue by room type
-const revenueByRoomType = [
-  { type: "Standard", revenue: 42000, bookings: 105, avgPerBooking: 400 },
-  { type: "Deluxe", revenue: 58000, bookings: 110, avgPerBooking: 527 },
-  { type: "Superior", revenue: 48000, bookings: 80, avgPerBooking: 600 },
-  { type: "Suite", revenue: 52000, bookings: 65, avgPerBooking: 800 },
-  { type: "Cottage", revenue: 15500, bookings: 25, avgPerBooking: 620 },
-];
+const properties: { id: number; name: string }[] = [];
+const revenueByMonth: { month: string; revenue: number; bookings: number; avgPerBooking: number }[] = [];
+const revenueByProperty: { property: string; revenue: number; bookings: number; avgPerBooking: number }[] = [];
+const revenueByRoomType: { type: string; revenue: number; bookings: number; avgPerBooking: number }[] = [];
 
 export default function RevenueReportPage() {
   const today = new Date();
@@ -117,8 +79,7 @@ export default function RevenueReportPage() {
   // Calculate total revenue
   const calculateTotalRevenue = () => {
     if (periodFilter === "month") {
-      // For month view, return the revenue for the current month
-      return revenueByMonth[currentMonth].revenue;
+      return revenueByMonth[currentMonth]?.revenue ?? 0;
     } else {
       // For year view, calculate total across all months
       return revenueByMonth.reduce((acc, curr) => acc + curr.revenue, 0);
@@ -128,8 +89,7 @@ export default function RevenueReportPage() {
   // Calculate total bookings
   const calculateTotalBookings = () => {
     if (periodFilter === "month") {
-      // For month view, return the bookings for the current month
-      return revenueByMonth[currentMonth].bookings;
+      return revenueByMonth[currentMonth]?.bookings ?? 0;
     } else {
       // For year view, calculate total across all months
       return revenueByMonth.reduce((acc, curr) => acc + curr.bookings, 0);
@@ -148,13 +108,11 @@ export default function RevenueReportPage() {
     if (periodFilter === "month") {
       // For month view, compare with previous month
       const prevMonthIndex = currentMonth === 0 ? 11 : currentMonth - 1;
-      const currentRevenue = revenueByMonth[currentMonth].revenue;
-      const prevRevenue = revenueByMonth[prevMonthIndex].revenue;
+      const currentRevenue = revenueByMonth[currentMonth]?.revenue ?? 0;
+      const prevRevenue = revenueByMonth[prevMonthIndex]?.revenue ?? 0;
       return prevRevenue > 0 ? Math.round(((currentRevenue - prevRevenue) / prevRevenue) * 100) : 0;
-    } else {
-      // For year view, assume 5% increase from previous year
-      return 5;
     }
+    return 0;
   };
 
   return (
@@ -248,7 +206,9 @@ export default function RevenueReportPage() {
                 ) : (
                   <ArrowDown className="h-3 w-3 mr-1" />
                 )}
-                {Math.abs(calculateRevenueChange())}% from previous {periodFilter}
+                {revenueByMonth.length > 0
+                  ? `${Math.abs(calculateRevenueChange())}% from previous ${periodFilter}`
+                  : "No revenue data yet"}
               </div>
             </div>
           </CardContent>
@@ -308,17 +268,20 @@ export default function RevenueReportPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-medium">Highest Revenue Day</p>
-                  <p className="text-2xl font-bold">${periodFilter === "month" ? "1,200" : "22,500"}</p>
+                  <p className="text-2xl font-bold">$0</p>
                   <p className="text-xs text-muted-foreground">
-                    {periodFilter === "month" ? "July 15" : "August"}
+                    No recorded revenue
                   </p>
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-medium">Average Daily Revenue</p>
                   <p className="text-2xl font-bold">
-                    ${periodFilter === "month" 
-                      ? Math.round(revenueByMonth[currentMonth].revenue / 30).toLocaleString() 
-                      : Math.round(calculateTotalRevenue() / 365).toLocaleString()}
+                    ${Math.round(
+                      calculateTotalRevenue() /
+                      (periodFilter === "month"
+                        ? new Date(currentYear, currentMonth + 1, 0).getDate()
+                        : 365)
+                    ).toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -354,7 +317,9 @@ export default function RevenueReportPage() {
                         <td className="px-6 py-4">{item.bookings}</td>
                         <td className="px-6 py-4">${item.avgPerBooking}</td>
                         <td className="px-6 py-4">
-                          {Math.round((item.revenue / revenueByProperty.reduce((acc, curr) => acc + curr.revenue, 0)) * 100)}%
+                          {revenueByProperty.reduce((acc, curr) => acc + curr.revenue, 0) > 0
+                            ? Math.round((item.revenue / revenueByProperty.reduce((acc, curr) => acc + curr.revenue, 0)) * 100)
+                            : 0}%
                         </td>
                       </tr>
                     ))}
@@ -367,12 +332,16 @@ export default function RevenueReportPage() {
                         {revenueByProperty.reduce((acc, curr) => acc + curr.bookings, 0)}
                       </td>
                       <td className="px-6 py-4 font-medium">
-                        ${Math.round(
-                          revenueByProperty.reduce((acc, curr) => acc + curr.revenue, 0) / 
-                          revenueByProperty.reduce((acc, curr) => acc + curr.bookings, 0)
-                        )}
+                        ${revenueByProperty.reduce((acc, curr) => acc + curr.bookings, 0) > 0
+                          ? Math.round(
+                            revenueByProperty.reduce((acc, curr) => acc + curr.revenue, 0) /
+                            revenueByProperty.reduce((acc, curr) => acc + curr.bookings, 0)
+                          )
+                          : 0}
                       </td>
-                      <td className="px-6 py-4 font-medium">100%</td>
+                      <td className="px-6 py-4 font-medium">
+                        {revenueByProperty.length > 0 ? "100%" : "0%"}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -409,7 +378,9 @@ export default function RevenueReportPage() {
                         <td className="px-6 py-4">{item.bookings}</td>
                         <td className="px-6 py-4">${item.avgPerBooking}</td>
                         <td className="px-6 py-4">
-                          {Math.round((item.revenue / revenueByRoomType.reduce((acc, curr) => acc + curr.revenue, 0)) * 100)}%
+                          {revenueByRoomType.reduce((acc, curr) => acc + curr.revenue, 0) > 0
+                            ? Math.round((item.revenue / revenueByRoomType.reduce((acc, curr) => acc + curr.revenue, 0)) * 100)
+                            : 0}%
                         </td>
                       </tr>
                     ))}
@@ -422,12 +393,16 @@ export default function RevenueReportPage() {
                         {revenueByRoomType.reduce((acc, curr) => acc + curr.bookings, 0)}
                       </td>
                       <td className="px-6 py-4 font-medium">
-                        ${Math.round(
-                          revenueByRoomType.reduce((acc, curr) => acc + curr.revenue, 0) / 
-                          revenueByRoomType.reduce((acc, curr) => acc + curr.bookings, 0)
-                        )}
+                        ${revenueByRoomType.reduce((acc, curr) => acc + curr.bookings, 0) > 0
+                          ? Math.round(
+                            revenueByRoomType.reduce((acc, curr) => acc + curr.revenue, 0) /
+                            revenueByRoomType.reduce((acc, curr) => acc + curr.bookings, 0)
+                          )
+                          : 0}
                       </td>
-                      <td className="px-6 py-4 font-medium">100%</td>
+                      <td className="px-6 py-4 font-medium">
+                        {revenueByRoomType.length > 0 ? "100%" : "0%"}
+                      </td>
                     </tr>
                   </tbody>
                 </table>

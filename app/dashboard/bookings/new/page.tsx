@@ -25,55 +25,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Calendar, CreditCard, User } from "lucide-react";
 import Link from "next/link";
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
-
-// Sample data for rooms
-const rooms = [
-  {
-    id: 1,
-    name: "Deluxe Ocean View",
-    property: 1,
-    price: 150,
-  },
-  {
-    id: 2,
-    name: "Superior Mountain View",
-    property: 2,
-    price: 120,
-  },
-  {
-    id: 3,
-    name: "Family Suite",
-    property: 3,
-    price: 250,
-  },
-  {
-    id: 4,
-    name: "Standard Room",
-    property: 4,
-    price: 80,
-  },
-  {
-    id: 5,
-    name: "Executive Suite",
-    property: 1,
-    price: 200,
-  },
-];
-
-// Sample data for guests
-const guests = [
-  { id: 1, name: "John Smith", email: "john@example.com", phone: "+1234567890" },
-  { id: 2, name: "Jane Doe", email: "jane@example.com", phone: "+1987654321" },
-  { id: 3, name: "Robert Johnson", email: "robert@example.com", phone: "+1122334455" },
-];
+const properties: { id: number; name: string }[] = [];
+const rooms: { id: number; name: string; property: number; price: number }[] = [];
+const guests: { id: number; name: string; email: string; phone: string }[] = [];
 
 export default function NewBookingPage() {
   const router = useRouter();
@@ -340,17 +294,17 @@ export default function NewBookingPage() {
                 <>
                   <div className="space-y-2">
                     <Label htmlFor="guestName">Full Name *</Label>
-                    <Input id="guestName" placeholder="e.g., John Smith" />
+                    <Input id="guestName" placeholder="Enter guest name" />
                   </div>
                   
                   <div className="space-y-2">
                     <Label htmlFor="guestEmail">Email *</Label>
-                    <Input id="guestEmail" type="email" placeholder="e.g., john@example.com" />
+                    <Input id="guestEmail" type="email" placeholder="Enter guest email" />
                   </div>
                   
                   <div className="space-y-2">
                     <Label htmlFor="guestPhone">Phone Number *</Label>
-                    <Input id="guestPhone" placeholder="e.g., +1234567890" />
+                    <Input id="guestPhone" placeholder="Enter guest phone number" />
                   </div>
                   
                   <div className="space-y-2">

@@ -46,73 +46,19 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 
-// Sample data for bookings
-const bookings = [
-  {
-    id: "B-2023-001",
-    guest: "John Smith",
-    property: "Sunset Villa",
-    room: "Deluxe Ocean View",
-    checkIn: "2023-07-15",
-    checkOut: "2023-07-20",
-    status: "confirmed",
-    totalAmount: 750,
-    paymentStatus: "paid",
-  },
-  {
-    id: "B-2023-002",
-    guest: "Jane Doe",
-    property: "Mountain Lodge",
-    room: "Superior Mountain View",
-    checkIn: "2023-07-18",
-    checkOut: "2023-07-22",
-    status: "confirmed",
-    totalAmount: 480,
-    paymentStatus: "partial",
-  },
-  {
-    id: "B-2023-003",
-    guest: "Robert Johnson",
-    property: "Beach Resort",
-    room: "Family Suite",
-    checkIn: "2023-07-20",
-    checkOut: "2023-07-25",
-    status: "pending",
-    totalAmount: 1250,
-    paymentStatus: "unpaid",
-  },
-  {
-    id: "B-2023-004",
-    guest: "Emily Wilson",
-    property: "Sunset Villa",
-    room: "Executive Suite",
-    checkIn: "2023-07-22",
-    checkOut: "2023-07-24",
-    status: "confirmed",
-    totalAmount: 400,
-    paymentStatus: "paid",
-  },
-  {
-    id: "B-2023-005",
-    guest: "Michael Brown",
-    property: "City Hotel",
-    room: "Standard Room",
-    checkIn: "2023-07-25",
-    checkOut: "2023-07-28",
-    status: "cancelled",
-    totalAmount: 240,
-    paymentStatus: "refunded",
-  },
-];
+const bookings: {
+  id: string;
+  guest: string;
+  property: string;
+  room: string;
+  checkIn: string;
+  checkOut: string;
+  status: string;
+  totalAmount: number;
+  paymentStatus: string;
+}[] = [];
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
+const properties: { id: number; name: string }[] = [];
 
 export default function BookingsPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -310,6 +256,13 @@ export default function BookingsPage() {
                   </TableCell>
                 </TableRow>
               ))}
+              {filteredBookings.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-6 text-center text-muted-foreground">
+                    No bookings yet.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

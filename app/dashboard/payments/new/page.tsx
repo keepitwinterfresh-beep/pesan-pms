@@ -25,51 +25,19 @@ import { ArrowLeft, CreditCard, Search, User } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-// Sample data for bookings
-const bookings = [
-  {
-    id: "B-2023-001",
-    guest: "John Smith",
-    property: "Sunset Villa",
-    room: "Deluxe Ocean View",
-    checkIn: "2023-07-15",
-    checkOut: "2023-07-20",
-    totalAmount: 750,
-    balanceDue: 0,
-    status: "confirmed",
-  },
-  {
-    id: "B-2023-002",
-    guest: "Jane Doe",
-    property: "Mountain Lodge",
-    room: "Superior Mountain View",
-    checkIn: "2023-07-18",
-    checkOut: "2023-07-22",
-    totalAmount: 480,
-    balanceDue: 240,
-    status: "confirmed",
-  },
-  {
-    id: "B-2023-003",
-    guest: "Robert Johnson",
-    property: "Beach Resort",
-    room: "Family Suite",
-    checkIn: "2023-07-20",
-    checkOut: "2023-07-25",
-    totalAmount: 1250,
-    balanceDue: 1250,
-    status: "pending",
-  },
-];
+const bookings: {
+  id: string;
+  guest: string;
+  property: string;
+  room: string;
+  checkIn: string;
+  checkOut: string;
+  totalAmount: number;
+  balanceDue: number;
+  status: string;
+}[] = [];
 
-// Sample data for guests
-const guests = [
-  { id: 1, name: "John Smith", email: "john@example.com" },
-  { id: 2, name: "Jane Doe", email: "jane@example.com" },
-  { id: 3, name: "Robert Johnson", email: "robert@example.com" },
-  { id: 4, name: "Emily Wilson", email: "emily@example.com" },
-  { id: 5, name: "Michael Brown", email: "michael@example.com" },
-];
+const guests: { id: number; name: string; email: string }[] = [];
 
 export default function NewPaymentPage() {
   const router = useRouter();

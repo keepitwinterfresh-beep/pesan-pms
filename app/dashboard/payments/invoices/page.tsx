@@ -46,68 +46,18 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 
-// Sample data for invoices
-const invoices = [
-  {
-    id: "INV-2023-001",
-    bookingId: "B-2023-001",
-    guest: "John Smith",
-    property: "Sunset Villa",
-    amount: 750,
-    date: "2023-07-10",
-    dueDate: "2023-07-15",
-    status: "paid",
-  },
-  {
-    id: "INV-2023-002",
-    bookingId: "B-2023-002",
-    guest: "Jane Doe",
-    property: "Mountain Lodge",
-    amount: 480,
-    date: "2023-07-15",
-    dueDate: "2023-07-18",
-    status: "partially_paid",
-  },
-  {
-    id: "INV-2023-003",
-    bookingId: "B-2023-003",
-    guest: "Robert Johnson",
-    property: "Beach Resort",
-    amount: 1250,
-    date: "2023-07-18",
-    dueDate: "2023-07-20",
-    status: "unpaid",
-  },
-  {
-    id: "INV-2023-004",
-    bookingId: "B-2023-004",
-    guest: "Emily Wilson",
-    property: "Sunset Villa",
-    amount: 400,
-    date: "2023-07-20",
-    dueDate: "2023-07-22",
-    status: "paid",
-  },
-  {
-    id: "INV-2023-005",
-    bookingId: "B-2023-005",
-    guest: "Michael Brown",
-    property: "City Hotel",
-    amount: 240,
-    date: "2023-07-20",
-    dueDate: "2023-07-25",
-    status: "cancelled",
-  },
-];
+const invoices: {
+  id: string;
+  bookingId: string;
+  guest: string;
+  property: string;
+  amount: number;
+  date: string;
+  dueDate: string;
+  status: string;
+}[] = [];
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
+const properties: { id: number; name: string }[] = [];
 
 export default function InvoicesPage() {
   const [searchTerm, setSearchTerm] = useState("");

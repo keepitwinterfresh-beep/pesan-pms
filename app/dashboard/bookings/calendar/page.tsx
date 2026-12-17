@@ -38,92 +38,17 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
-
-// Sample data for bookings
-const bookings = [
-  {
-    id: "B-2023-001",
-    guest: "John Smith",
-    property: "Sunset Villa",
-    room: "Deluxe Ocean View",
-    checkIn: "2023-07-15",
-    checkOut: "2023-07-20",
-    status: "confirmed",
-  },
-  {
-    id: "B-2023-002",
-    guest: "Jane Doe",
-    property: "Mountain Lodge",
-    room: "Superior Mountain View",
-    checkIn: "2023-07-18",
-    checkOut: "2023-07-22",
-    status: "confirmed",
-  },
-  {
-    id: "B-2023-003",
-    guest: "Robert Johnson",
-    property: "Beach Resort",
-    room: "Family Suite",
-    checkIn: "2023-07-20",
-    checkOut: "2023-07-25",
-    status: "pending",
-  },
-  {
-    id: "B-2023-004",
-    guest: "Emily Wilson",
-    property: "Sunset Villa",
-    room: "Executive Suite",
-    checkIn: "2023-07-22",
-    checkOut: "2023-07-24",
-    status: "confirmed",
-  },
-  {
-    id: "B-2023-005",
-    guest: "Michael Brown",
-    property: "City Hotel",
-    room: "Standard Room",
-    checkIn: "2023-07-25",
-    checkOut: "2023-07-28",
-    status: "cancelled",
-  },
-];
-
-// Sample data for rooms
-const rooms = [
-  {
-    id: 1,
-    name: "Deluxe Ocean View",
-    property: "Sunset Villa",
-  },
-  {
-    id: 2,
-    name: "Superior Mountain View",
-    property: "Mountain Lodge",
-  },
-  {
-    id: 3,
-    name: "Family Suite",
-    property: "Beach Resort",
-  },
-  {
-    id: 4,
-    name: "Standard Room",
-    property: "City Hotel",
-  },
-  {
-    id: 5,
-    name: "Executive Suite",
-    property: "Sunset Villa",
-  },
-];
+const properties: { id: number; name: string }[] = [];
+const bookings: {
+  id: string;
+  guest: string;
+  property: string;
+  room: string;
+  checkIn: string;
+  checkOut: string;
+  status: string;
+}[] = [];
+const rooms: { id: number; name: string; property: string }[] = [];
 
 // Generate days for the calendar
 const generateDays = (year: number, month: number) => {
@@ -307,7 +232,11 @@ export default function BookingCalendarPage() {
                 </div>
                 
                 {/* Room rows */}
-                {filteredRooms.map(room => (
+                {filteredRooms.length === 0 ? (
+                  <p className="p-4 text-center text-sm text-muted-foreground">
+                    No rooms to display.
+                  </p>
+                ) : filteredRooms.map(room => (
                   <div key={room.id} className="grid grid-cols-8 gap-1">
                     <div className="p-2 text-sm font-medium truncate">{room.name}</div>
                     {days.slice(0, 7).map((day, index) => {

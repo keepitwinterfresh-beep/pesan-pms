@@ -45,72 +45,17 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 
-// Sample data for rooms
-const rooms = [
-  {
-    id: 1,
-    name: "Deluxe Ocean View",
-    property: "Sunset Villa",
-    type: "Deluxe",
-    capacity: 2,
-    price: 150,
-    status: "available",
-  },
-  {
-    id: 2,
-    name: "Superior Mountain View",
-    property: "Mountain Lodge",
-    type: "Superior",
-    capacity: 2,
-    price: 120,
-    status: "occupied",
-  },
-  {
-    id: 3,
-    name: "Family Suite",
-    property: "Beach Resort",
-    type: "Suite",
-    capacity: 4,
-    price: 250,
-    status: "available",
-  },
-  {
-    id: 4,
-    name: "Standard Room",
-    property: "City Hotel",
-    type: "Standard",
-    capacity: 2,
-    price: 80,
-    status: "maintenance",
-  },
-  {
-    id: 5,
-    name: "Executive Suite",
-    property: "Sunset Villa",
-    type: "Suite",
-    capacity: 2,
-    price: 200,
-    status: "available",
-  },
-  {
-    id: 6,
-    name: "Cottage Room",
-    property: "Riverside Cottage",
-    type: "Cottage",
-    capacity: 3,
-    price: 130,
-    status: "available",
-  },
-];
+const rooms: {
+  id: number;
+  name: string;
+  property: string;
+  type: string;
+  capacity: number;
+  price: number;
+  status: string;
+}[] = [];
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
+const properties: { id: number; name: string }[] = [];
 
 export default function RoomsPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -283,6 +228,13 @@ export default function RoomsPage() {
                   </TableCell>
                 </TableRow>
               ))}
+              {filteredRooms.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-6 text-center text-muted-foreground">
+                    No rooms yet.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

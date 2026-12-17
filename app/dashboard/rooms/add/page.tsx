@@ -25,14 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, BedDouble, Upload } from "lucide-react";
 import Link from "next/link";
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
+const properties: { id: number; name: string }[] = [];
 
 // Sample data for room types
 const roomTypes = [
@@ -153,18 +146,18 @@ export default function AddRoomPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="capacity">Capacity (Guests) *</Label>
-                  <Input id="capacity" type="number" min="1" defaultValue="2" />
+                  <Input id="capacity" type="number" min="1" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="beds">Number of Beds *</Label>
-                  <Input id="beds" type="number" min="1" defaultValue="1" />
+                  <Input id="beds" type="number" min="1" />
                 </div>
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="price">Price per Night ($) *</Label>
-                  <Input id="price" type="number" min="0" step="0.01" defaultValue="100.00" />
+                  <Input id="price" type="number" min="0" step="0.01" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="status">Status</Label>
@@ -245,7 +238,7 @@ export default function AddRoomPage() {
               
               <div className="space-y-2">
                 <Label htmlFor="roomSize">Room Size (sqm)</Label>
-                <Input id="roomSize" type="number" min="0" defaultValue="25" />
+                <Input id="roomSize" type="number" min="0" />
               </div>
               
               <div className="space-y-2">

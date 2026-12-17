@@ -38,97 +38,28 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
+const properties: { id: number; name: string }[] = [];
 
-// Sample data for guest demographics
 const guestDemographics = {
-  totalGuests: 385,
-  newGuests: 42,
-  returningGuests: 343,
-  averageStay: 3.5,
-  countries: [
-    { country: "United States", count: 120, percentage: 31 },
-    { country: "United Kingdom", count: 75, percentage: 19 },
-    { country: "Australia", count: 65, percentage: 17 },
-    { country: "Germany", count: 45, percentage: 12 },
-    { country: "Canada", count: 35, percentage: 9 },
-    { country: "Other", count: 45, percentage: 12 },
-  ],
-  ageGroups: [
-    { group: "18-24", count: 35, percentage: 9 },
-    { group: "25-34", count: 95, percentage: 25 },
-    { group: "35-44", count: 120, percentage: 31 },
-    { group: "45-54", count: 75, percentage: 19 },
-    { group: "55-64", count: 40, percentage: 10 },
-    { group: "65+", count: 20, percentage: 5 },
-  ],
+  totalGuests: 0,
+  newGuests: 0,
+  returningGuests: 0,
+  averageStay: 0,
+  countries: [] as { country: string; count: number; percentage: number }[],
+  ageGroups: [] as { group: string; count: number; percentage: number }[],
 };
 
-// Sample data for top guests
-const topGuests = [
-  { 
-    id: 1, 
-    name: "John Smith", 
-    email: "john.smith@example.com", 
-    stays: 8, 
-    totalSpent: 4250, 
-    lastStay: "2023-07-10", 
-    country: "United States" 
-  },
-  { 
-    id: 2, 
-    name: "Jane Doe", 
-    email: "jane.doe@example.com", 
-    stays: 6, 
-    totalSpent: 3800, 
-    lastStay: "2023-06-22", 
-    country: "United Kingdom" 
-  },
-  { 
-    id: 3, 
-    name: "Robert Johnson", 
-    email: "robert.johnson@example.com", 
-    stays: 5, 
-    totalSpent: 3500, 
-    lastStay: "2023-07-05", 
-    country: "Australia" 
-  },
-  { 
-    id: 4, 
-    name: "Emily Wilson", 
-    email: "emily.wilson@example.com", 
-    stays: 4, 
-    totalSpent: 2800, 
-    lastStay: "2023-05-18", 
-    country: "Canada" 
-  },
-  { 
-    id: 5, 
-    name: "Michael Brown", 
-    email: "michael.brown@example.com", 
-    stays: 4, 
-    totalSpent: 2600, 
-    lastStay: "2023-06-30", 
-    country: "United States" 
-  },
-];
+const topGuests: {
+  id: number;
+  name: string;
+  email: string;
+  stays: number;
+  totalSpent: number;
+  lastStay: string;
+  country: string;
+}[] = [];
 
-// Sample data for booking sources
-const bookingSources = [
-  { source: "Direct Website", count: 145, percentage: 38 },
-  { source: "Booking.com", count: 95, percentage: 25 },
-  { source: "Airbnb", count: 65, percentage: 17 },
-  { source: "Expedia", count: 45, percentage: 12 },
-  { source: "Travel Agents", count: 25, percentage: 6 },
-  { source: "Other", count: 10, percentage: 3 },
-];
+const bookingSources: { source: string; count: number; percentage: number }[] = [];
 
 export default function GuestReportPage() {
   const today = new Date();
@@ -326,7 +257,9 @@ export default function GuestReportPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  {guestDemographics.countries.map((country, index) => (
+                  {guestDemographics.countries.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No guest data yet.</p>
+                  ) : guestDemographics.countries.map((country, index) => (
                     <div key={index} className="flex items-center justify-between">
                       <div className="flex items-center">
                         <span className="text-sm">{country.country}</span>
@@ -355,7 +288,9 @@ export default function GuestReportPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  {guestDemographics.ageGroups.map((ageGroup, index) => (
+                  {guestDemographics.ageGroups.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No guest data yet.</p>
+                  ) : guestDemographics.ageGroups.map((ageGroup, index) => (
                     <div key={index} className="flex items-center justify-between">
                       <div className="flex items-center">
                         <span className="text-sm">{ageGroup.group}</span>
@@ -411,6 +346,13 @@ export default function GuestReportPage() {
                         <td className="px-6 py-4">{formatDate(guest.lastStay)}</td>
                       </tr>
                     ))}
+                    {topGuests.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-6 text-center text-muted-foreground">
+                          No guest data yet.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -434,7 +376,9 @@ export default function GuestReportPage() {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                {bookingSources.map((source, index) => (
+                {bookingSources.length === 0 ? (
+                  <p className="col-span-2 text-sm text-muted-foreground">No booking data yet.</p>
+                ) : bookingSources.map((source, index) => (
                   <div key={index} className="flex flex-col">
                     <div className="flex justify-between items-center mb-1">
                       <span className="text-sm font-medium">{source.source}</span>

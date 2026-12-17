@@ -43,64 +43,17 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-// Sample data for guests
-const guests = [
-  {
-    id: 1,
-    name: "John Smith",
-    email: "john.smith@example.com",
-    phone: "+1 (555) 123-4567",
-    address: "123 Main St, New York, NY 10001, USA",
-    bookings: 3,
-    lastStay: "2023-06-15",
-    status: "active",
-    avatar: "",
-  },
-  {
-    id: 2,
-    name: "Jane Doe",
-    email: "jane.doe@example.com",
-    phone: "+1 (555) 987-6543",
-    address: "456 Park Ave, Los Angeles, CA 90001, USA",
-    bookings: 1,
-    lastStay: "2023-07-10",
-    status: "active",
-    avatar: "",
-  },
-  {
-    id: 3,
-    name: "Robert Johnson",
-    email: "robert.johnson@example.com",
-    phone: "+1 (555) 456-7890",
-    address: "789 Oak St, Chicago, IL 60007, USA",
-    bookings: 5,
-    lastStay: "2023-05-22",
-    status: "active",
-    avatar: "",
-  },
-  {
-    id: 4,
-    name: "Emily Wilson",
-    email: "emily.wilson@example.com",
-    phone: "+1 (555) 234-5678",
-    address: "321 Pine St, San Francisco, CA 94101, USA",
-    bookings: 2,
-    lastStay: "2023-07-05",
-    status: "active",
-    avatar: "",
-  },
-  {
-    id: 5,
-    name: "Michael Brown",
-    email: "michael.brown@example.com",
-    phone: "+1 (555) 876-5432",
-    address: "654 Maple Ave, Miami, FL 33101, USA",
-    bookings: 0,
-    lastStay: "",
-    status: "inactive",
-    avatar: "",
-  },
-];
+const guests: {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  bookings: number;
+  lastStay: string;
+  status: string;
+  avatar: string;
+}[] = [];
 
 export default function GuestsPage() {
   const [searchTerm, setSearchTerm] = useState("");

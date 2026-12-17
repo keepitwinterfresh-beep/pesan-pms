@@ -106,7 +106,7 @@ export default function AddPropertyPage() {
                     id="name"
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    placeholder="Sunset Villa"
+                    placeholder="Enter property name"
                     required
                   />
                 </div>

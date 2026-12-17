@@ -48,78 +48,18 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Sample data for bookings
-const bookings = [
-  {
-    id: "B-2023-001",
-    guest: "John Smith",
-    property: "Sunset Villa",
-    room: "Deluxe Ocean View",
-    checkIn: "2023-07-15",
-    checkOut: "2023-07-20",
-    status: "checked-in",
-    paymentStatus: "paid",
-  },
-  {
-    id: "B-2023-002",
-    guest: "Jane Doe",
-    property: "Mountain Lodge",
-    room: "Superior Mountain View",
-    checkIn: "2023-07-18",
-    checkOut: "2023-07-22",
-    status: "confirmed",
-    paymentStatus: "partial",
-  },
-  {
-    id: "B-2023-003",
-    guest: "Robert Johnson",
-    property: "Beach Resort",
-    room: "Family Suite",
-    checkIn: "2023-07-20",
-    checkOut: "2023-07-25",
-    status: "confirmed",
-    paymentStatus: "unpaid",
-  },
-  {
-    id: "B-2023-004",
-    guest: "Emily Wilson",
-    property: "Sunset Villa",
-    room: "Executive Suite",
-    checkIn: "2023-07-22",
-    checkOut: "2023-07-24",
-    status: "confirmed",
-    paymentStatus: "paid",
-  },
-  {
-    id: "B-2023-005",
-    guest: "Michael Brown",
-    property: "City Hotel",
-    room: "Standard Room",
-    checkIn: "2023-07-15",
-    checkOut: "2023-07-18",
-    status: "checked-out",
-    paymentStatus: "paid",
-  },
-  {
-    id: "B-2023-006",
-    guest: "Sarah Johnson",
-    property: "Sunset Villa",
-    room: "Deluxe Ocean View",
-    checkIn: "2023-07-10",
-    checkOut: "2023-07-15",
-    status: "checked-out",
-    paymentStatus: "paid",
-  },
-];
+const bookings: {
+  id: string;
+  guest: string;
+  property: string;
+  room: string;
+  checkIn: string;
+  checkOut: string;
+  status: string;
+  paymentStatus: string;
+}[] = [];
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
+const properties: { id: number; name: string }[] = [];
 
 export default function CheckInOutPage() {
   const [searchTerm, setSearchTerm] = useState("");

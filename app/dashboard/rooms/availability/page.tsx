@@ -32,48 +32,8 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
-
-// Sample data for rooms
-const rooms = [
-  {
-    id: 1,
-    name: "Deluxe Ocean View",
-    property: "Sunset Villa",
-    type: "Deluxe",
-  },
-  {
-    id: 2,
-    name: "Superior Mountain View",
-    property: "Mountain Lodge",
-    type: "Superior",
-  },
-  {
-    id: 3,
-    name: "Family Suite",
-    property: "Beach Resort",
-    type: "Suite",
-  },
-  {
-    id: 4,
-    name: "Standard Room",
-    property: "City Hotel",
-    type: "Standard",
-  },
-  {
-    id: 5,
-    name: "Executive Suite",
-    property: "Sunset Villa",
-    type: "Suite",
-  },
-];
+const properties: { id: number; name: string }[] = [];
+const rooms: { id: number; name: string; property: string; type: string }[] = [];
 
 // Generate days for the calendar
 const generateDays = (year: number, month: number) => {
@@ -99,31 +59,6 @@ const generateDays = (year: number, month: number) => {
   return days;
 };
 
-// Sample availability data
-const generateAvailability = () => {
-  const availability: Record<string, Record<string, string>> = {};
-  
-  rooms.forEach(room => {
-    availability[room.id] = {};
-    
-    // Generate random availability for the next 30 days
-    const today = new Date();
-    for (let i = 0; i < 30; i++) {
-      const date = new Date(today);
-      date.setDate(date.getDate() + i);
-      const dateString = date.toISOString().split('T')[0];
-      
-      // Random status: available, booked, blocked
-      const statuses = ['available', 'booked', 'blocked'];
-      const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-      
-      availability[room.id][dateString] = randomStatus;
-    }
-  });
-  
-  return availability;
-};
-
 export default function RoomAvailabilityPage() {
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
@@ -132,7 +67,7 @@ export default function RoomAvailabilityPage() {
   
   const days = generateDays(currentYear, currentMonth);
   const monthName = new Date(currentYear, currentMonth).toLocaleString('default', { month: 'long' });
-  const availability = generateAvailability();
+  const availability: Record<string, Record<string, string>> = {};
   
   // Filter rooms based on property
   const filteredRooms = propertyFilter === "all" 
@@ -256,7 +191,11 @@ export default function RoomAvailabilityPage() {
                 </div>
                 
                 {/* Room rows */}
-                {filteredRooms.map(room => (
+                {filteredRooms.length === 0 ? (
+                  <p className="p-4 text-center text-sm text-muted-foreground">
+                    No rooms to display.
+                  </p>
+                ) : filteredRooms.map(room => (
                   <div key={room.id} className="grid grid-cols-8 gap-1">
                     <div className="p-2 text-sm font-medium truncate">{room.name}</div>
                     {days.slice(0, 7).map((day, index) => {

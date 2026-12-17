@@ -34,48 +34,10 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
-
-// Sample data for occupancy by month
-const occupancyByMonth = [
-  { month: "Jan", occupancy: 65, revenue: 12500 },
-  { month: "Feb", occupancy: 70, revenue: 13200 },
-  { month: "Mar", occupancy: 75, revenue: 14800 },
-  { month: "Apr", occupancy: 80, revenue: 16000 },
-  { month: "May", occupancy: 85, revenue: 17500 },
-  { month: "Jun", occupancy: 90, revenue: 19000 },
-  { month: "Jul", occupancy: 95, revenue: 21000 },
-  { month: "Aug", occupancy: 98, revenue: 22500 },
-  { month: "Sep", occupancy: 90, revenue: 19500 },
-  { month: "Oct", occupancy: 85, revenue: 18000 },
-  { month: "Nov", occupancy: 75, revenue: 15500 },
-  { month: "Dec", occupancy: 80, revenue: 17000 },
-];
-
-// Sample data for occupancy by property
-const occupancyByProperty = [
-  { property: "Sunset Villa", occupancy: 85, rooms: 5, booked: 4 },
-  { property: "Mountain Lodge", occupancy: 75, rooms: 8, booked: 6 },
-  { property: "Beach Resort", occupancy: 90, rooms: 12, booked: 11 },
-  { property: "City Hotel", occupancy: 65, rooms: 20, booked: 13 },
-  { property: "Riverside Cottage", occupancy: 80, rooms: 3, booked: 2 },
-];
-
-// Sample data for occupancy by room type
-const occupancyByRoomType = [
-  { type: "Standard", occupancy: 70, rooms: 15, booked: 10 },
-  { type: "Deluxe", occupancy: 85, rooms: 10, booked: 8 },
-  { type: "Superior", occupancy: 90, rooms: 8, booked: 7 },
-  { type: "Suite", occupancy: 95, rooms: 5, booked: 5 },
-  { type: "Cottage", occupancy: 80, rooms: 3, booked: 2 },
-];
+const properties: { id: number; name: string }[] = [];
+const occupancyByMonth: { month: string; occupancy: number; revenue: number }[] = [];
+const occupancyByProperty: { property: string; occupancy: number; rooms: number; booked: number }[] = [];
+const occupancyByRoomType: { type: string; occupancy: number; rooms: number; booked: number }[] = [];
 
 export default function OccupancyReportPage() {
   const today = new Date();
@@ -116,20 +78,17 @@ export default function OccupancyReportPage() {
   // Calculate average occupancy
   const calculateAverageOccupancy = () => {
     if (periodFilter === "month") {
-      // For month view, return the occupancy for the current month
-      return occupancyByMonth[currentMonth].occupancy;
+      return occupancyByMonth[currentMonth]?.occupancy ?? 0;
     } else {
-      // For year view, calculate average across all months
       const sum = occupancyByMonth.reduce((acc, curr) => acc + curr.occupancy, 0);
-      return Math.round(sum / occupancyByMonth.length);
+      return occupancyByMonth.length > 0 ? Math.round(sum / occupancyByMonth.length) : 0;
     }
   };
 
   // Calculate total revenue
   const calculateTotalRevenue = () => {
     if (periodFilter === "month") {
-      // For month view, return the revenue for the current month
-      return occupancyByMonth[currentMonth].revenue;
+      return occupancyByMonth[currentMonth]?.revenue ?? 0;
     } else {
       // For year view, calculate total across all months
       return occupancyByMonth.reduce((acc, curr) => acc + curr.revenue, 0);
@@ -241,7 +200,7 @@ export default function OccupancyReportPage() {
             <CardTitle className="text-sm font-medium">Booking Conversion Rate</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">68%</div>
+            <div className="text-2xl font-bold">0%</div>
             <p className="text-xs text-muted-foreground">
               {periodFilter === "month" ? monthName : "Year"} {currentYear}
             </p>
@@ -280,11 +239,11 @@ export default function OccupancyReportPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-medium">Peak Occupancy</p>
-                  <p className="text-2xl font-bold">98%</p>
+                  <p className="text-2xl font-bold">0%</p>
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-medium">Lowest Occupancy</p>
-                  <p className="text-2xl font-bold">65%</p>
+                  <p className="text-2xl font-bold">0%</p>
                 </div>
               </div>
             </CardContent>

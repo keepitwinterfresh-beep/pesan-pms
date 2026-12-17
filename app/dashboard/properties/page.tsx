@@ -159,7 +159,7 @@ export default function PropertiesPage() {
                   id="property-name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Sunset Villa"
+                  placeholder="Enter property name"
                   required
                 />
               </div>
@@ -189,7 +189,7 @@ export default function PropertiesPage() {
                   id="property-address"
                   value={address}
                   onChange={(event) => setAddress(event.target.value)}
-                  placeholder="123 Beach Road"
+                  placeholder="Enter street address"
                   required
                 />
               </div>
@@ -262,6 +262,7 @@ export default function PropertiesPage() {
                         </div>
                       </div>
                       <Button
+                        type="button"
                         variant="ghost"
                         size="icon"
                         aria-label={`Delete ${property.name}`}

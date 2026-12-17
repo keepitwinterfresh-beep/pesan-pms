@@ -47,73 +47,19 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 
-// Sample data for payments
-const payments = [
-  {
-    id: "P-2023-001",
-    bookingId: "B-2023-001",
-    guest: "John Smith",
-    property: "Sunset Villa",
-    amount: 750,
-    method: "credit_card",
-    date: "2023-07-10",
-    status: "completed",
-    type: "booking",
-  },
-  {
-    id: "P-2023-002",
-    bookingId: "B-2023-002",
-    guest: "Jane Doe",
-    property: "Mountain Lodge",
-    amount: 240,
-    method: "bank_transfer",
-    date: "2023-07-15",
-    status: "completed",
-    type: "deposit",
-  },
-  {
-    id: "P-2023-003",
-    bookingId: "B-2023-002",
-    guest: "Jane Doe",
-    property: "Mountain Lodge",
-    amount: 240,
-    method: "cash",
-    date: "2023-07-22",
-    status: "pending",
-    type: "balance",
-  },
-  {
-    id: "P-2023-004",
-    bookingId: "B-2023-003",
-    guest: "Robert Johnson",
-    property: "Beach Resort",
-    amount: 1250,
-    method: "paypal",
-    date: "2023-07-18",
-    status: "completed",
-    type: "booking",
-  },
-  {
-    id: "P-2023-005",
-    bookingId: "B-2023-005",
-    guest: "Michael Brown",
-    property: "City Hotel",
-    amount: 240,
-    method: "credit_card",
-    date: "2023-07-20",
-    status: "refunded",
-    type: "refund",
-  },
-];
+const payments: {
+  id: string;
+  bookingId: string;
+  guest: string;
+  property: string;
+  amount: number;
+  method: string;
+  date: string;
+  status: string;
+  type: string;
+}[] = [];
 
-// Sample data for properties
-const properties = [
-  { id: 1, name: "Sunset Villa" },
-  { id: 2, name: "Mountain Lodge" },
-  { id: 3, name: "Beach Resort" },
-  { id: 4, name: "City Hotel" },
-  { id: 5, name: "Riverside Cottage" },
-];
+const properties: { id: number; name: string }[] = [];
 
 export default function PaymentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
