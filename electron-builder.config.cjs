@@ -13,6 +13,10 @@ module.exports = {
   files: ['main.cjs', 'package.json'],
   extraResources: [
     { from: path.join(projectRoot, '.next/standalone'), to: 'server' },
+    {
+      from: path.join(projectRoot, '.desktop-build', 'runtime_modules'),
+      to: 'server/runtime_modules',
+    },
     { from: path.join(projectRoot, '.next/static'), to: 'server/.next/static' },
     { from: path.join(projectRoot, 'public'), to: 'server/public' },
     { from: process.execPath, to: 'node/node.exe' },

@@ -47,6 +47,13 @@ try {
   if (!fs.existsSync(path.join(standalonePath, 'server.js'))) {
     throw new Error(`Next.js standalone server was not produced at ${standalonePath}`)
   }
+  const standaloneModulesPath = path.join(standalonePath, 'node_modules')
+  if (!fs.existsSync(path.join(standaloneModulesPath, 'next', 'package.json'))) {
+    throw new Error(`Next.js runtime dependencies are missing from ${standaloneModulesPath}`)
+  }
+  fs.cpSync(standaloneModulesPath, path.join(buildDataPath, 'runtime_modules'), {
+    recursive: true,
+  })
 
   fs.cpSync(staticPath, path.join(standalonePath, '.next-desktop', 'static'), {
     recursive: true,

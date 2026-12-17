@@ -75,6 +75,12 @@ function startServer(userDataPath) {
     NEXT_PUBLIC_PASSKEY_RP_ID: 'localhost',
     NODE_ENV: 'production',
     NEXT_TELEMETRY_DISABLED: '1',
+    NODE_PATH: [
+      path.join(path.dirname(serverPath), 'runtime_modules'),
+      process.env.NODE_PATH,
+    ]
+      .filter(Boolean)
+      .join(path.delimiter),
     PESAN_PMS_DATA_DIR: userDataPath,
     PORT: String(port),
   }
