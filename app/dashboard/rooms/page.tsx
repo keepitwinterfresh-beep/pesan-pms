@@ -475,10 +475,13 @@ export default function RoomsPage() {
               </TableBody>
             </Table>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
               {filteredRooms.map((room) => (
-                <Card key={room.id} className={`rounded-2xl border ${cardGlowClasses[room.status]}`}>
-                  <CardHeader className="pb-3">
+                <Card
+                  key={room.id}
+                  className={`overflow-hidden rounded-2xl border sm:aspect-[1.75/1] sm:flex-row sm:items-center ${cardGlowClasses[room.status]}`}
+                >
+                  <CardHeader className="pb-3 sm:w-[38%] sm:shrink-0 sm:pb-6">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div className="rounded-xl bg-muted p-3">
@@ -494,7 +497,7 @@ export default function RoomsPage() {
                       </Badge>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-4 sm:min-w-0 sm:flex-1 sm:space-y-2">
                     <div className="grid grid-cols-2 gap-3 text-sm">
                       <div>
                         <p className="text-muted-foreground">Bed Type</p>

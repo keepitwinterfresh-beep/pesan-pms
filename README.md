@@ -123,7 +123,7 @@ bun install
 bun run desktop:build
 ```
 
-The installer is written to `release/ALEO-Setup-0.1.12-x64.exe`. It is not code-signed, so Windows may display a SmartScreen warning when it is first downloaded.
+The installer is written to `release/ALEO-Setup-0.1.13-x64.exe`. It is not code-signed, so Windows may display a SmartScreen warning when it is first downloaded.
 
 ## Contributing
 
