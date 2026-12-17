@@ -9,41 +9,16 @@ import {
   Calendar,
   CreditCard,
   Home,
-  Hotel,
   Settings,
   Users,
 } from "lucide-react"
 
 import { NavMain } from "./nav-main"
-import { NavProperties } from "./nav-properties"
 import { NavUser } from "./nav-user"
 import { PropertySwitcher } from "./property-switcher"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar"
 
-// Pesan PMS data
 const data = {
-  user: {
-    name: "John Doe",
-    email: "john@example.com",
-    avatar: "/avatars/user.jpg",
-  },
-  properties: [
-    {
-      name: "Sunset Villa",
-      logo: Hotel,
-      plan: "Active",
-    },
-    {
-      name: "Mountain Lodge",
-      logo: Building,
-      plan: "Active",
-    },
-    {
-      name: "Beach Resort",
-      logo: Home,
-      plan: "Inactive",
-    },
-  ],
   navMain: [
     {
       title: "Dashboard",
@@ -193,43 +168,24 @@ const data = {
       ],
     },
   ],
-  projects: [
-    {
-      name: "Sunset Villa",
-      url: "/dashboard/properties/1",
-      icon: Hotel,
-    },
-    {
-      name: "Mountain Lodge",
-      url: "/dashboard/properties/2",
-      icon: Building,
-    },
-    {
-      name: "Beach Resort",
-      url: "/dashboard/properties/3",
-      icon: Home,
-    },
-  ],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session } = authClient.useSession()
 
-  // Get user data from session or use default data
   const userData = {
-    name: session?.user?.name || data.user.name,
-    email: session?.user?.email || data.user.email,
-    avatar: session?.user?.image || data.user.avatar,
+    name: session?.user?.name || "Account",
+    email: session?.user?.email || "",
+    avatar: session?.user?.image || "/avatars/user.jpg",
   }
 
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <PropertySwitcher properties={data.properties} />
+        <PropertySwitcher />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProperties properties={data.projects} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={userData} />

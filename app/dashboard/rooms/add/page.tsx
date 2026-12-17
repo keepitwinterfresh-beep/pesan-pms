@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, BedDouble, Upload } from "lucide-react";
 import Link from "next/link";
 
-const properties: { id: number; name: string }[] = [];
+type PropertyRecord = {
+  id: string;
+  name: string;
+};
+
+type PropertyResponse = {
+  properties?: PropertyRecord[];
+  error?: string;
+};
 
 // Sample data for room types
 const roomTypes = [
@@ -40,6 +48,50 @@ export default function AddRoomPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("basic");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [properties, setProperties] = useState<PropertyRecord[]>([]);
+  const [selectedPropertyId, setSelectedPropertyId] = useState("");
+  const [isLoadingProperties, setIsLoadingProperties] = useState(true);
+  const [propertiesError, setPropertiesError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProperties() {
+      try {
+        const response = await fetch("/api/properties");
+        const result: PropertyResponse = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Failed to load properties");
+        }
+        const propertyList = result.properties;
+        if (!Array.isArray(propertyList)) {
+          throw new Error("The property list could not be read");
+        }
+
+        if (!cancelled) {
+          setProperties(propertyList);
+          setSelectedPropertyId((current) =>
+            propertyList.some((property) => property.id === current)
+              ? current
+              : propertyList[0]?.id ?? "",
+          );
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setPropertiesError(
+            loadError instanceof Error ? loadError.message : "Failed to load properties",
+          );
+        }
+      } finally {
+        if (!cancelled) setIsLoadingProperties(false);
+      }
+    }
+
+    void loadProperties();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,18 +148,36 @@ export default function AddRoomPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="property">Property *</Label>
-                <Select>
+                <Select
+                  value={selectedPropertyId}
+                  onValueChange={setSelectedPropertyId}
+                  disabled={isLoadingProperties || properties.length === 0}
+                >
                   <SelectTrigger id="property">
-                    <SelectValue placeholder="Select property" />
+                    <SelectValue
+                      placeholder={isLoadingProperties ? "Loading properties..." : "Select property"}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {properties.map(property => (
-                      <SelectItem key={property.id} value={property.id.toString()}>
+                      <SelectItem key={property.id} value={property.id}>
                         {property.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {propertiesError && (
+                  <p role="alert" className="text-sm text-destructive">{propertiesError}</p>
+                )}
+                {!isLoadingProperties && !propertiesError && properties.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    No properties yet.{" "}
+                    <Link href="/dashboard/properties/add" className="text-primary underline">
+                      Add a property first
+                    </Link>
+                    .
+                  </p>
+                )}
               </div>
               
               <div className="space-y-2">
