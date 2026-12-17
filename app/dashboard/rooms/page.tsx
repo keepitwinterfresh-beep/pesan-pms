@@ -55,6 +55,8 @@ type Room = {
   rate: number;
   description: string | null;
   status: RoomStatus;
+  currentGuestName: string | null;
+  checkOutDate: string | null;
 };
 
 type RoomsResponse = {
@@ -74,6 +76,10 @@ const statusColorClasses: Record<RoomStatus, string> = {
   vacant_dirty: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
   vacant_clean: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200",
 };
+
+function formatDate(date: string) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString();
+}
 
 export default function RoomsPage() {
   const { mode } = useAppMode();
@@ -309,7 +315,7 @@ export default function RoomsPage() {
                 <TableRow>
                   <TableHead>Room</TableHead>
                   <TableHead>Property</TableHead>
-                  <TableHead>Type</TableHead>
+                  <TableHead>Bed Type</TableHead>
                   <TableHead>Capacity</TableHead>
                   <TableHead>Rate</TableHead>
                   <TableHead>Status</TableHead>
@@ -319,7 +325,15 @@ export default function RoomsPage() {
               <TableBody>
                 {filteredRooms.map((room) => (
                   <TableRow key={room.id}>
-                    <TableCell className="font-medium">{room.name}</TableCell>
+                    <TableCell>
+                      <p className="font-medium">{room.name}</p>
+                      {room.status === "occupied_clean" || room.status === "occupied_dirty" ? (
+                        <p className="text-xs text-muted-foreground">
+                          {room.currentGuestName ?? "No linked booking"} · Check-out:{" "}
+                          {room.checkOutDate ? formatDate(room.checkOutDate) : "Not available"}
+                        </p>
+                      ) : null}
+                    </TableCell>
                     <TableCell>{room.propertyName}</TableCell>
                     <TableCell>{room.type}</TableCell>
                     <TableCell>{room.capacity} guests</TableCell>
@@ -363,7 +377,7 @@ export default function RoomsPage() {
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <p className="text-muted-foreground">Type</p>
+                        <p className="text-muted-foreground">Bed Type</p>
                         <p className="font-medium">{room.type}</p>
                       </div>
                       <div>
@@ -375,6 +389,17 @@ export default function RoomsPage() {
                         <p className="font-medium">${room.rate}/night</p>
                       </div>
                     </div>
+                    {room.status === "occupied_clean" || room.status === "occupied_dirty" ? (
+                      <div className="rounded-lg bg-muted/50 px-3 py-2 text-sm">
+                        <p className="text-muted-foreground">Current guest</p>
+                        <p className="font-medium">
+                          {room.currentGuestName ?? "No linked booking"}
+                        </p>
+                        <p className="text-muted-foreground">
+                          Check-out: {room.checkOutDate ? formatDate(room.checkOutDate) : "Not available"}
+                        </p>
+                      </div>
+                    ) : null}
                     <div className="flex items-center gap-2">
                       {renderStatusSelect(room)}
                       <Button

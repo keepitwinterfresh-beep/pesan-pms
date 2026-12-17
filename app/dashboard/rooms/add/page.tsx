@@ -46,15 +46,18 @@ type CreateRoomResponse = {
   error?: string;
 };
 
-const roomTypes = ["Standard", "Deluxe", "Superior", "Suite", "Cottage"];
+const roomTypes = [
+  { value: "K", label: "K (King)" },
+  { value: "Q", label: "Q (Queen)" },
+  { value: "DB", label: "DB (Double Bed)" },
+];
 
 export default function AddRoomPage() {
   const router = useRouter();
   const { mode } = useAppMode();
   const [properties, setProperties] = useState<PropertyRecord[]>([]);
   const [selectedPropertyId, setSelectedPropertyId] = useState("");
-  const [name, setName] = useState("");
-  const [type, setType] = useState(roomTypes[0]);
+  const [type, setType] = useState(roomTypes[0].value);
   const [capacity, setCapacity] = useState("1");
   const [rate, setRate] = useState("");
   const [status, setStatus] = useState<RoomStatus>("vacant_clean");
@@ -108,7 +111,6 @@ export default function AddRoomPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           propertyId: activePropertyId,
-          name,
           type,
           capacity: Number(capacity),
           rate: Number(rate),
@@ -183,31 +185,22 @@ export default function AddRoomPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="name">Room name *</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="e.g. Deluxe Ocean View"
-                maxLength={120}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="type">Room type *</Label>
+              <Label htmlFor="type">Bed type *</Label>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger id="type">
-                  <SelectValue placeholder="Select room type" />
+                  <SelectValue placeholder="Select bed type" />
                 </SelectTrigger>
                 <SelectContent>
                   {roomTypes.map((roomType) => (
-                    <SelectItem key={roomType} value={roomType}>
-                      {roomType}
+                    <SelectItem key={roomType.value} value={roomType.value}>
+                      {roomType.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">
+                A room code such as K-01 is generated automatically; no custom room name or photos are needed.
+              </p>
             </div>
 
             <div className="space-y-2">
