@@ -5,9 +5,11 @@ import { join, dirname } from 'path';
 import { existsSync, mkdirSync } from 'fs';
 
 // Determine database path - use data directory in Docker environment
-const dbPath = process.env.NODE_ENV === 'production'
-  ? join(process.cwd(), 'data', 'pesan-pms.db')
-  : 'pesan-pms.db';
+const dbPath = process.env.PESAN_PMS_DATA_DIR
+  ? join(process.env.PESAN_PMS_DATA_DIR, 'pesan-pms.db')
+  : process.env.NODE_ENV === 'production'
+    ? join(process.cwd(), 'data', 'pesan-pms.db')
+    : 'pesan-pms.db';
 
 // Ensure the data directory exists
 const dataDir = dirname(dbPath);

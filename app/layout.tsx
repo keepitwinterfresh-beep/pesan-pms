@@ -4,8 +4,8 @@ import { AuthProvider } from '@/components/auth-provider'
 import { Toaster } from '@/components/ui/sonner'
 
 export const metadata: Metadata = {
-  title: 'Pesan PMS',
-  description: 'Open-source property management system for hotels, homestays, villas, and other accommodation properties',
+  title: 'P2L AMS',
+  description: 'Property management system for hotels, homestays, villas, and other accommodation properties',
   generator: 'Next.js',
 }
 

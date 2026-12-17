@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
+const desktopBuild = process.env.PESAN_PMS_DESKTOP_BUILD === '1'
+
 const nextConfig = {
+  ...(desktopBuild ? { output: 'standalone' } : {}),
   eslint: {
     ignoreDuringBuilds: true,
   },

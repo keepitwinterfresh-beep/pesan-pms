@@ -13,7 +13,7 @@ export const auth = betterAuth({
     plugins: [
         passkey({
             rpID: process.env.NEXT_PUBLIC_PASSKEY_RP_ID || 'localhost',
-            rpName: 'Pesan PMS',
+            rpName: 'P2L AMS',
             origin: process.env.NEXT_PUBLIC_PASSKEY_ORIGIN || 'http://localhost:3000',
             authenticatorSelection: {
                 residentKey: 'preferred',

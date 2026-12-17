@@ -9,14 +9,14 @@ export const runtime = "nodejs";
 
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Check if the user is authenticated
     const { session, error } = await requireAuth();
     if (error) return error;
 
-    const passkeyId = params.id;
+    const { id: passkeyId } = await params;
 
     // Verify the passkey belongs to the current user
     const userPasskey = await db.query.passkey.findFirst({

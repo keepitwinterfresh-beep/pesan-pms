@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useAppStore } from "@/lib/store";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AreaChart,
   Area,
@@ -74,6 +74,16 @@ const bookingSourceData = [
 ];
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+
+type PropertySummary = {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+  city: string;
+  country: string;
+  roomCount: number;
+};
 
 const recentBookings = [
   {
@@ -170,7 +180,35 @@ const upcomingCheckOuts = [
 ];
 
 export default function DashboardPage() {
-  const { properties, rooms, bookings } = useAppStore();
+  const [properties, setProperties] = useState<PropertySummary[]>([]);
+  const [propertiesLoading, setPropertiesLoading] = useState(true);
+  const [propertiesError, setPropertiesError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProperties() {
+      try {
+        const response = await fetch("/api/properties");
+        const result: { properties?: PropertySummary[]; error?: string } = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Failed to load properties");
+        }
+        if (!cancelled) setProperties(result.properties || []);
+      } catch (error) {
+        if (!cancelled) {
+          setPropertiesError(error instanceof Error ? error.message : "Failed to load properties");
+        }
+      } finally {
+        if (!cancelled) setPropertiesLoading(false);
+      }
+    }
+
+    void loadProperties();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Get status counts for badges
   const getStatusColor = (status: string) => {
@@ -454,92 +492,52 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Property Performance */}
+      {/* User properties */}
       <Card>
         <CardHeader>
-          <CardTitle>Property Performance</CardTitle>
-          <CardDescription>Overview of your properties</CardDescription>
+          <CardTitle>Your Properties</CardTitle>
+          <CardDescription>Properties in your portfolio</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-lg border p-4">
-              <div className="flex items-center gap-2">
-                <div className="rounded-md bg-primary/10 p-2">
-                  <Hotel className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium">Sunset Villa</h4>
-                  <p className="text-xs text-muted-foreground">12 rooms</p>
-                </div>
-              </div>
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Occupancy</span>
-                  <span className="font-medium">92%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Revenue</span>
-                  <span className="font-medium">$12,450</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Bookings</span>
-                  <span className="font-medium">78</span>
-                </div>
-              </div>
+          {propertiesLoading ? (
+            <p className="text-sm text-muted-foreground">Loading properties...</p>
+          ) : propertiesError ? (
+            <p role="alert" className="text-sm text-destructive">{propertiesError}</p>
+          ) : properties.length === 0 ? (
+            <div className="rounded-lg border border-dashed p-8 text-center">
+              <Building className="mx-auto h-8 w-8 text-muted-foreground" />
+              <p className="mt-2 text-sm text-muted-foreground">You have not added any properties yet.</p>
+              <Link href="/dashboard/properties" className="mt-2 inline-block text-sm font-medium text-primary hover:underline">
+                Add a property
+              </Link>
             </div>
-
-            <div className="rounded-lg border p-4">
-              <div className="flex items-center gap-2">
-                <div className="rounded-md bg-primary/10 p-2">
-                  <Building className="h-5 w-5" />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-3">
+              {properties.map((property) => (
+                <div key={property.id} className="rounded-lg border p-4">
+                  <div className="flex items-center gap-2">
+                    <div className="rounded-md bg-primary/10 p-2">
+                      {property.type === "hotel" ? (
+                        <Hotel className="h-5 w-5" />
+                      ) : property.type === "villa" ? (
+                        <Home className="h-5 w-5" />
+                      ) : (
+                        <Building className="h-5 w-5" />
+                      )}
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-medium">{property.name}</h4>
+                      <p className="text-xs capitalize text-muted-foreground">{property.type}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {property.address}, {property.city}, {property.country}
+                  </p>
+                  <p className="mt-1 text-sm">{property.roomCount} rooms</p>
                 </div>
-                <div>
-                  <h4 className="text-sm font-medium">Mountain Lodge</h4>
-                  <p className="text-xs text-muted-foreground">8 rooms</p>
-                </div>
-              </div>
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Occupancy</span>
-                  <span className="font-medium">78%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Revenue</span>
-                  <span className="font-medium">$8,320</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Bookings</span>
-                  <span className="font-medium">45</span>
-                </div>
-              </div>
+              ))}
             </div>
-
-            <div className="rounded-lg border p-4">
-              <div className="flex items-center gap-2">
-                <div className="rounded-md bg-primary/10 p-2">
-                  <Home className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium">Beach Resort</h4>
-                  <p className="text-xs text-muted-foreground">15 rooms</p>
-                </div>
-              </div>
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Occupancy</span>
-                  <span className="font-medium">85%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Revenue</span>
-                  <span className="font-medium">$15,780</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Bookings</span>
-                  <span className="font-medium">62</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
         </CardContent>
       </Card>
     </div>

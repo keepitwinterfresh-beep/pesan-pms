@@ -1,0 +1,12 @@
+{
+  "name": "p2l-ams-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Windows desktop application for P2L AMS",
+  "author": "P2L AMS",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keepitwinterfresh-beep/pesan-pms"
+  },
+  "main": "main.cjs"
+}

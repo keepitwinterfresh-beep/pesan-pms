@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong>Pesan PMS</strong> is an open-source property management system designed to help manage hotels, homestays, villas, and other accommodation properties.
+  <strong>P2L AMS</strong> is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties.
 </p>
 
 <p align="center">
@@ -48,7 +48,7 @@
 
 ## Getting Started
 
-There are two ways to use Pesan PMS:
+There are two ways to use P2L AMS:
 
 1. Self-host the application
 2. Contribute to the project development
@@ -108,6 +108,19 @@ The Docker setup will:
 - Store the SQLite database in a persistent volume
 - Run the application on port 3000
 
+## Windows Desktop Installer
+
+The Windows installer bundles the application, a Node.js runtime, and its SQLite database template. It creates a desktop shortcut; each Windows account keeps its own database in the P2L AMS application data folder.
+
+On a Windows x64 build machine with Node.js 22 and Bun installed:
+
+```bash
+bun install
+bun run desktop:build
+```
+
+The installer is written to `release/P2L-AMS-Setup-0.1.0-x64.exe`. It is not code-signed, so Windows may display a SmartScreen warning when it is first downloaded.
+
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
@@ -135,4 +148,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ##
 
-<p align="center">Made with ❤️ by the Pesan PMS team</p>
+<p align="center">Made with ❤️ by the P2L AMS team</p>

@@ -72,13 +72,14 @@ export const properties = sqliteTable('properties', {
   city: text('city').notNull(),
   state: text('state'),
   country: text('country').notNull(),
+  roomCount: integer('room_count').notNull().default(1),
   zipCode: text('zip_code'),
   phone: text('phone'),
   email: text('email'),
   website: text('website'),
   description: text('description'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(Date.now()),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(Date.now()),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
 
 // Rooms table
@@ -92,8 +93,8 @@ export const rooms = sqliteTable('rooms', {
   description: text('description'),
   amenities: text('amenities'),
   status: text('status').notNull().default('available'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(Date.now()),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(Date.now()),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
 
 // Guests table
@@ -111,8 +112,8 @@ export const guests = sqliteTable('guests', {
   idType: text('id_type'),
   idNumber: text('id_number'),
   notes: text('notes'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(Date.now()),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(Date.now()),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
 
 // Bookings table
@@ -129,8 +130,8 @@ export const bookings = sqliteTable('bookings', {
   paymentStatus: text('payment_status').notNull().default('pending'),
   bookingStatus: text('booking_status').notNull().default('confirmed'),
   notes: text('notes'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(Date.now()),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(Date.now()),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
 
 // Payments table
@@ -142,6 +143,6 @@ export const payments = sqliteTable('payments', {
   status: text('status').notNull().default('completed'),
   transactionId: text('transaction_id'),
   notes: text('notes'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(Date.now()),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(Date.now()),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
