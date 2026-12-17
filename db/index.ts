@@ -55,7 +55,7 @@ try {
   if (sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rooms'").get()) {
     sqlite.exec(`
       UPDATE rooms SET status = 'vacant_clean' WHERE status = 'available';
-      UPDATE rooms SET status = 'occupied_clean' WHERE status = 'occupied';
+      UPDATE rooms SET status = 'occupied' WHERE status IN ('occupied_clean', 'occupied_dirty');
     `);
   }
   if (sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bookings'").get()) {

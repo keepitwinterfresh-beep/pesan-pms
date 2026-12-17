@@ -60,6 +60,7 @@ export default function NewFolioPage() {
   const [rooms, setRooms] = useState<RoomRecord[]>([]);
   const [propertyId, setPropertyId] = useState("");
   const [roomId, setRoomId] = useState("");
+  const [nightlyRate, setNightlyRate] = useState("");
   const [checkIn, setCheckIn] = useState(today);
   const [checkOut, setCheckOut] = useState(tomorrow);
   const [guest, setGuest] = useState<FolioGuest>(emptyGuest);
@@ -116,6 +117,10 @@ export default function NewFolioPage() {
     [rooms, propertyId],
   );
   const selectedRoom = availableRooms.find((room) => room.id === roomId) ?? availableRooms[0];
+  useEffect(() => {
+    setNightlyRate(selectedRoom ? String(selectedRoom.rate) : "");
+  }, [selectedRoom?.id, selectedRoom?.rate]);
+
   const nights = Math.max(
     0,
     Math.round(
@@ -123,7 +128,15 @@ export default function NewFolioPage() {
         86400000,
     ),
   );
-  const totalAmount = selectedRoom && nights > 0 ? selectedRoom.rate * nights : 0;
+  const parsedNightlyRate = Number(nightlyRate);
+  const isValidNightlyRate =
+    nightlyRate.trim() !== "" &&
+    Number.isSafeInteger(parsedNightlyRate) &&
+    parsedNightlyRate >= 0 &&
+    parsedNightlyRate <= 100000000;
+  const totalAmount = selectedRoom && nights > 0 && isValidNightlyRate
+    ? parsedNightlyRate * nights
+    : 0;
 
   function updateGuest(field: keyof FolioGuest, value: string) {
     setGuest((current) => ({ ...current, [field]: value }));
@@ -138,6 +151,10 @@ export default function NewFolioPage() {
     }
     if (!propertyId || !checkIn || !checkOut || nights < 1) {
       setErrorMessage("Choose a property, room, and valid stay dates.");
+      return;
+    }
+    if (!isValidNightlyRate || totalAmount > 1000000000) {
+      setErrorMessage("Enter a valid nightly price; the total stay price must not exceed $1,000,000,000.");
       return;
     }
 
@@ -252,6 +269,19 @@ export default function NewFolioPage() {
                 {!availableRooms.length && (
                   <p className="text-xs text-muted-foreground">No available rooms for this property.</p>
                 )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="folio-nightly-rate">Price per night ($) *</Label>
+                <Input
+                  id="folio-nightly-rate"
+                  type="number"
+                  min={0}
+                  max={100000000}
+                  step={1}
+                  value={nightlyRate}
+                  onChange={(event) => setNightlyRate(event.target.value)}
+                  required
+                />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">

@@ -1,6 +1,5 @@
 export const ROOM_STATUSES = [
-  "occupied_clean",
-  "occupied_dirty",
+  "occupied",
   "maintenance",
   "reserved",
   "vacant_dirty",
@@ -10,12 +9,11 @@ export const ROOM_STATUSES = [
 export type RoomStatus = (typeof ROOM_STATUSES)[number];
 
 export const ROOM_STATUS_LABELS: Record<RoomStatus, string> = {
-  occupied_clean: "Occupied clean",
-  occupied_dirty: "Occupied dirty",
-  maintenance: "Maintenance",
-  reserved: "Reserved",
-  vacant_dirty: "Vacant dirty",
-  vacant_clean: "Vacant clean",
+  occupied: "Occupied",
+  maintenance: "MAINT.",
+  reserved: "V/Ready",
+  vacant_dirty: "V/Dirty",
+  vacant_clean: "V/Clean",
 };
 
 export function isRoomStatus(value: string): value is RoomStatus {
@@ -25,6 +23,6 @@ export function isRoomStatus(value: string): value is RoomStatus {
 export function normalizeRoomStatus(value: string): RoomStatus {
   if (isRoomStatus(value)) return value;
   if (value === "available") return "vacant_clean";
-  if (value === "occupied") return "occupied_clean";
+  if (value === "occupied_clean" || value === "occupied_dirty") return "occupied";
   return "vacant_clean";
 }

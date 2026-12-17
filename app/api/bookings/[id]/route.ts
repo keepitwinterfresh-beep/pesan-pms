@@ -120,7 +120,7 @@ export async function PATCH(
       if (
         nextRoomId !== current.roomId &&
         current.bookingStatus === "checked-in" &&
-        (room.status === "occupied_clean" || room.status === "occupied_dirty")
+        room.status === "occupied"
       ) {
         return { status: 409, error: "This room is already occupied." };
       }
@@ -231,7 +231,7 @@ export async function PATCH(
       }
       if (isCheckedIn) {
         tx.update(rooms)
-          .set({ status: "occupied_clean", updatedAt: now })
+          .set({ status: "occupied", updatedAt: now })
           .where(eq(rooms.id, nextRoomId))
           .run();
       }

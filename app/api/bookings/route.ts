@@ -144,7 +144,7 @@ export async function POST(request: Request) {
     }
     if (
       input.bookingStatus === "checked-in" &&
-      (room.status === "occupied_clean" || room.status === "occupied_dirty")
+      room.status === "occupied"
     ) {
       return NextResponse.json({ error: "This room is already occupied." }, { status: 409 });
     }
@@ -239,7 +239,7 @@ export async function POST(request: Request) {
         .all();
       if (input.bookingStatus === "checked-in") {
         tx.update(rooms)
-          .set({ status: "occupied_clean", updatedAt: now })
+          .set({ status: "occupied", updatedAt: now })
           .where(eq(rooms.id, input.roomId))
           .run();
       }

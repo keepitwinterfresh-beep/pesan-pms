@@ -21,7 +21,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -69,8 +71,7 @@ type RoomActionResponse = {
 };
 
 const statusColorClasses: Record<RoomStatus, string> = {
-  occupied_clean: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  occupied_dirty: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  occupied: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
   maintenance: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
   reserved: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
   vacant_dirty: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
@@ -78,8 +79,7 @@ const statusColorClasses: Record<RoomStatus, string> = {
 };
 
 const cardStatusLabels: Record<RoomStatus, string> = {
-  occupied_clean: "Occupied",
-  occupied_dirty: "Occupied",
+  occupied: "Occupied",
   maintenance: "MAINT.",
   reserved: "V/Ready",
   vacant_dirty: "V/Dirty",
@@ -87,13 +87,32 @@ const cardStatusLabels: Record<RoomStatus, string> = {
 };
 
 const cardGlowClasses: Record<RoomStatus, string> = {
-  occupied_clean: "border-red-500/60 shadow-[0_0_18px_rgba(239,68,68,0.28)]",
-  occupied_dirty: "border-red-500/60 shadow-[0_0_18px_rgba(239,68,68,0.28)]",
+  occupied: "border-red-500/60 shadow-[0_0_18px_rgba(239,68,68,0.28)]",
   maintenance: "border-blue-500/60 shadow-[0_0_18px_rgba(59,130,246,0.28)]",
   reserved: "border-border shadow-sm",
   vacant_dirty: "border-orange-500/60 shadow-[0_0_18px_rgba(249,115,22,0.28)]",
   vacant_clean: "border-emerald-500/60 shadow-[0_0_18px_rgba(16,185,129,0.28)]",
 };
+
+const roomStatusFilters = [
+  { value: "occupied", label: "Occupied", statuses: ["occupied"] },
+  { value: "maintenance", label: "MAINT.", statuses: ["maintenance"] },
+  { value: "reserved", label: "V/Ready", statuses: ["reserved"] },
+  { value: "vacant_dirty", label: "V/Dirty", statuses: ["vacant_dirty"] },
+  { value: "vacant_clean", label: "V/Clean", statuses: ["vacant_clean"] },
+] as const satisfies readonly {
+  value: string;
+  label: string;
+  statuses: readonly RoomStatus[];
+}[];
+
+type RoomStatusFilter = (typeof roomStatusFilters)[number]["value"];
+
+const roomTypeFilters = [
+  { value: "K", label: "K" },
+  { value: "DB", label: "Double Bed" },
+  { value: "Q", label: "Queen" },
+] as const;
 
 function formatDate(date: string) {
   return new Date(`${date}T00:00:00`).toLocaleDateString();
@@ -105,8 +124,8 @@ export default function RoomsPage() {
   const [rateDrafts, setRateDrafts] = useState<Record<string, string>>({});
   const [savingRateRoomId, setSavingRateRoomId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [propertyFilter, setPropertyFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [roomTypeFilter, setRoomTypeFilter] = useState("all");
+  const [statusFilters, setStatusFilters] = useState<RoomStatusFilter[]>([]);
   const [view, setView] = useState<"cards" | "list">("cards");
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -152,15 +171,6 @@ export default function RoomsPage() {
     };
   }, [mode]);
 
-  const propertyOptions = useMemo(
-    () =>
-      Array.from(
-        new Map(rooms.map((room) => [room.propertyId, room.propertyName])).entries(),
-        ([id, name]) => ({ id, name }),
-      ),
-    [rooms],
-  );
-
   const filteredRooms = useMemo(() => {
     const search = searchTerm.toLowerCase();
     return rooms.filter((room) => {
@@ -168,11 +178,17 @@ export default function RoomsPage() {
         room.name.toLowerCase().includes(search) ||
         room.propertyName.toLowerCase().includes(search) ||
         room.type.toLowerCase().includes(search);
-      const matchesProperty = propertyFilter === "all" || room.propertyId === propertyFilter;
-      const matchesStatus = statusFilter === "all" || room.status === statusFilter;
-      return matchesSearch && matchesProperty && matchesStatus;
+      const matchesRoomType = roomTypeFilter === "all" || room.type === roomTypeFilter;
+      const matchesStatus =
+        statusFilters.length === 0 ||
+        roomStatusFilters.some(
+          (filter) =>
+            statusFilters.includes(filter.value) &&
+            filter.statuses.some((status) => status === room.status),
+        );
+      return matchesSearch && matchesRoomType && matchesStatus;
     });
-  }, [rooms, searchTerm, propertyFilter, statusFilter]);
+  }, [rooms, searchTerm, roomTypeFilter, statusFilters]);
 
   async function updateRoomStatus(roomId: string, status: RoomStatus) {
     setErrorMessage("");
@@ -326,32 +342,50 @@ export default function RoomsPage() {
                   onChange={(event) => setSearchTerm(event.target.value)}
                 />
               </div>
-              <Select value={propertyFilter} onValueChange={setPropertyFilter}>
-                <SelectTrigger className="w-44">
-                  <SelectValue placeholder="All properties" />
+              <Select value={roomTypeFilter} onValueChange={setRoomTypeFilter}>
+                <SelectTrigger className="w-44" aria-label="Filter by room type">
+                  <SelectValue placeholder="All room types" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All properties</SelectItem>
-                  {propertyOptions.map((property) => (
-                    <SelectItem key={property.id} value={property.id}>
-                      {property.name}
+                  <SelectItem value="all">All room types</SelectItem>
+                  {roomTypeFilters.map((roomType) => (
+                    <SelectItem key={roomType.value} value={roomType.value}>
+                      {roomType.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-44">
-                  <SelectValue placeholder="All statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All statuses</SelectItem>
-                  {ROOM_STATUSES.map((status) => (
-                    <SelectItem key={status} value={status}>
-                      {ROOM_STATUS_LABELS[status]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button type="button" variant="outline" className="w-44 justify-between">
+                    {statusFilters.length === 0
+                      ? "All statuses"
+                      : `${statusFilters.length} status${statusFilters.length === 1 ? "" : "es"}`}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-48 p-2">
+                  <div className="space-y-1">
+                    {roomStatusFilters.map((status) => (
+                      <label
+                        key={status.value}
+                        className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
+                      >
+                        <Checkbox
+                          checked={statusFilters.includes(status.value)}
+                          onCheckedChange={(checked) =>
+                            setStatusFilters((current) =>
+                              checked
+                                ? [...current, status.value]
+                                : current.filter((value) => value !== status.value),
+                            )
+                          }
+                        />
+                        {status.label}
+                      </label>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
               <div className="flex rounded-md border p-1" role="group" aria-label="Room view">
                 <Button
                   type="button"
@@ -411,7 +445,7 @@ export default function RoomsPage() {
                   <TableRow key={room.id}>
                     <TableCell>
                       <p className="font-medium">{room.name}</p>
-                      {room.status === "occupied_clean" || room.status === "occupied_dirty" ? (
+                      {room.status === "occupied" ? (
                         <p className="text-xs text-muted-foreground">
                           {room.currentGuestName ?? "No linked booking"} · Check-out:{" "}
                           {room.checkOutDate ? formatDate(room.checkOutDate) : "Not available"}
@@ -473,7 +507,7 @@ export default function RoomsPage() {
                         {renderRateEditor(room)}
                       </div>
                     </div>
-                    {room.status === "occupied_clean" || room.status === "occupied_dirty" ? (
+                    {room.status === "occupied" ? (
                       <div className="rounded-lg bg-muted/50 px-3 py-2 text-sm">
                         <p className="text-muted-foreground">Current guest</p>
                         <p className="font-medium">
