@@ -37,7 +37,7 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
       {/* Hero Section */}
-      <header className="bg-white shadow">
+      <header className="glass-panel rounded-none border-x-0 border-t-0">
         <div className="container mx-auto px-4 py-6 flex justify-between items-center">
           <h1 className="text-2xl font-bold text-primary">P2L AMS</h1>
           <div className="space-x-4">
@@ -52,12 +52,12 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="py-20 bg-gradient-to-b from-white to-gray-50">
+        <section className="py-20">
           <div className="container mx-auto px-4 text-center">
             <h2 className="text-4xl font-bold mb-6">
               {isBusiness ? "Business Management Made Simple" : "Property Management Made Simple"}
             </h2>
-            <p className="text-xl text-gray-600 mb-10 max-w-3xl mx-auto">
+            <p className="text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
               {isBusiness
                 ? "P2L AMS helps you organize your properties, customers, and sales."
                 : "P2L AMS is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties."}
@@ -68,34 +68,34 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="py-16 bg-white">
+        <section className="py-16">
           <div className="container mx-auto px-4">
             <h2 className="text-3xl font-bold mb-12 text-center">Key Features</h2>
             <div className="grid md:grid-cols-3 gap-8">
-              <div className="p-6 border rounded-lg shadow-sm">
+              <div className="glass-panel rounded-xl p-6">
                 <h3 className="text-xl font-semibold mb-3">Booking Management</h3>
-                <p className="text-gray-600">Easily manage reservations, check-ins, and check-outs with our intuitive interface.</p>
+                <p className="text-muted-foreground">Easily manage reservations, check-ins, and check-outs with our intuitive interface.</p>
               </div>
-              <div className="p-6 border rounded-lg shadow-sm">
+              <div className="glass-panel rounded-xl p-6">
                 <h3 className="text-xl font-semibold mb-3">
                   {isBusiness ? "Sales Management" : "Room Management"}
                 </h3>
-                <p className="text-gray-600">
+                <p className="text-muted-foreground">
                   {isBusiness
                     ? "Keep your sales organized alongside your customer and property information."
                     : "Track room availability, maintenance, and inventory in real-time."}
                 </p>
               </div>
-              <div className="p-6 border rounded-lg shadow-sm">
+              <div className="glass-panel rounded-xl p-6">
                 <h3 className="text-xl font-semibold mb-3">Reporting</h3>
-                <p className="text-gray-600">Generate detailed financial and occupancy reports to optimize your business.</p>
+                <p className="text-muted-foreground">Generate detailed financial and occupancy reports to optimize your business.</p>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="bg-gray-900 text-white py-12">
+      <footer className="glass-panel rounded-none border-x-0 border-b-0 py-12">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="mb-6 md:mb-0">
