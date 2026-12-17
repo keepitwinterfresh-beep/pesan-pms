@@ -24,6 +24,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, BedDouble, Upload } from "lucide-react";
 import Link from "next/link";
+import { useAppMode } from "@/components/app-mode-provider";
 
 type PropertyRecord = {
   id: string;
@@ -46,6 +47,8 @@ const roomTypes = [
 
 export default function AddRoomPage() {
   const router = useRouter();
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   const [activeTab, setActiveTab] = useState("basic");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [properties, setProperties] = useState<PropertyRecord[]>([]);
@@ -95,6 +98,7 @@ export default function AddRoomPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusiness) return;
     setIsSubmitting(true);
 
     // Simulate API call
@@ -106,6 +110,12 @@ export default function AddRoomPage() {
 
   return (
     <div className="space-y-6">
+      {isBusiness && (
+        <p role="status" className="rounded-md border bg-muted p-4 text-sm text-muted-foreground">
+          Business mode currently changes the interface labels. Sales records are not saved yet.
+        </p>
+      )}
+
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Button variant="outline" size="icon" asChild>
@@ -114,9 +124,9 @@ export default function AddRoomPage() {
             </Link>
           </Button>
           <div>
-            <h3 className="text-lg font-medium">Add New Room</h3>
+            <h3 className="text-lg font-medium">{isBusiness ? "Add Sale" : "Add New Room"}</h3>
             <p className="text-sm text-muted-foreground">
-              Create a new room in your property
+              {isBusiness ? "Record a sale for your business" : "Create a new room in your property"}
             </p>
           </div>
         </div>
@@ -124,25 +134,25 @@ export default function AddRoomPage() {
           <Button variant="outline" onClick={() => router.push("/dashboard/rooms")}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save Room"}
+          <Button onClick={handleSubmit} disabled={isSubmitting || isBusiness}>
+            {isSubmitting ? "Saving..." : isBusiness ? "Sales Entry Unavailable" : "Save Room"}
           </Button>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="basic">Basic Info</TabsTrigger>
-          <TabsTrigger value="amenities">Amenities & Features</TabsTrigger>
-          <TabsTrigger value="photos">Photos</TabsTrigger>
+          <TabsTrigger value="basic">{isBusiness ? "Sale Info" : "Basic Info"}</TabsTrigger>
+          <TabsTrigger value="amenities">{isBusiness ? "Sale Details" : "Amenities & Features"}</TabsTrigger>
+          <TabsTrigger value="photos">{isBusiness ? "Attachments" : "Photos"}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="basic" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
+              <CardTitle>{isBusiness ? "Sale Information" : "Basic Information"}</CardTitle>
               <CardDescription>
-                Enter the basic details about your room
+                {isBusiness ? "Enter the basic details about this sale" : "Enter the basic details about your room"}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -181,21 +191,26 @@ export default function AddRoomPage() {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="name">Room Name *</Label>
-                <Input id="name" placeholder="e.g., Deluxe Ocean View" />
+                <Label htmlFor="name">{isBusiness ? "Sale Name" : "Room Name"} *</Label>
+                <Input id="name" placeholder={isBusiness ? "Enter sale name" : "e.g., Deluxe Ocean View"} />
                 <p className="text-xs text-muted-foreground">
-                  This is how your room will be displayed to guests
+                  {isBusiness
+                    ? "Use a short name to identify this sale"
+                    : "This is how your room will be displayed to guests"}
                 </p>
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="type">Room Type *</Label>
+                <Label htmlFor="type">{isBusiness ? "Sale Category" : "Room Type"} *</Label>
                 <Select>
                   <SelectTrigger id="type">
-                    <SelectValue placeholder="Select room type" />
+                    <SelectValue placeholder={isBusiness ? "Select category" : "Select room type"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {roomTypes.map(type => (
+                    {(isBusiness
+                      ? [{ id: 1, name: "Product" }, { id: 2, name: "Service" }, { id: 3, name: "Other" }]
+                      : roomTypes
+                    ).map(type => (
                       <SelectItem key={type.id} value={type.id.toString()}>
                         {type.name}
                       </SelectItem>
@@ -208,37 +223,49 @@ export default function AddRoomPage() {
                 <Label htmlFor="description">Description</Label>
                 <Textarea 
                   id="description" 
-                  placeholder="Describe your room..." 
+                  placeholder={isBusiness ? "Describe this sale..." : "Describe your room..."}
                   rows={4}
                 />
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className={isBusiness ? "grid grid-cols-1 gap-4" : "grid grid-cols-2 gap-4"}>
                 <div className="space-y-2">
-                  <Label htmlFor="capacity">Capacity (Guests) *</Label>
+                  <Label htmlFor="capacity">{isBusiness ? "Quantity" : "Capacity (Guests)"} *</Label>
                   <Input id="capacity" type="number" min="1" />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="beds">Number of Beds *</Label>
-                  <Input id="beds" type="number" min="1" />
-                </div>
+                {!isBusiness && (
+                  <div className="space-y-2">
+                    <Label htmlFor="beds">Number of Beds *</Label>
+                    <Input id="beds" type="number" min="1" />
+                  </div>
+                )}
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="price">Price per Night ($) *</Label>
+                  <Label htmlFor="price">{isBusiness ? "Sale Amount ($)" : "Price per Night ($)"} *</Label>
                   <Input id="price" type="number" min="0" step="0.01" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="status">Status</Label>
-                  <Select defaultValue="available">
+                  <Select defaultValue={isBusiness ? "completed" : "available"}>
                     <SelectTrigger id="status">
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="available">Available</SelectItem>
-                      <SelectItem value="occupied">Occupied</SelectItem>
-                      <SelectItem value="maintenance">Maintenance</SelectItem>
+                      {isBusiness ? (
+                        <>
+                          <SelectItem value="completed">Completed</SelectItem>
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                        </>
+                      ) : (
+                        <>
+                          <SelectItem value="available">Available</SelectItem>
+                          <SelectItem value="occupied">Occupied</SelectItem>
+                          <SelectItem value="maintenance">Maintenance</SelectItem>
+                        </>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -249,7 +276,7 @@ export default function AddRoomPage() {
                 Cancel
               </Button>
               <Button onClick={() => setActiveTab("amenities")}>
-                Next: Amenities & Features
+                {isBusiness ? "Next: Sale Details" : "Next: Amenities & Features"}
               </Button>
             </CardFooter>
           </Card>
@@ -258,13 +285,15 @@ export default function AddRoomPage() {
         <TabsContent value="amenities" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Amenities & Features</CardTitle>
+              <CardTitle>{isBusiness ? "Sale Details" : "Amenities & Features"}</CardTitle>
               <CardDescription>
-                Add amenities and features available in this room
+                {isBusiness
+                  ? "Add any additional information about this sale"
+                  : "Add amenities and features available in this room"}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
+              {!isBusiness && <div className="space-y-2">
                 <Label>Room Amenities</Label>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="flex items-center space-x-2">
@@ -304,14 +333,14 @@ export default function AddRoomPage() {
                     <label htmlFor="hairdryer">Hair Dryer</label>
                   </div>
                 </div>
-              </div>
+              </div>}
               
-              <div className="space-y-2">
+              {!isBusiness && <div className="space-y-2">
                 <Label htmlFor="roomSize">Room Size (sqm)</Label>
                 <Input id="roomSize" type="number" min="0" />
-              </div>
+              </div>}
               
-              <div className="space-y-2">
+              {!isBusiness && <div className="space-y-2">
                 <Label htmlFor="view">Room View</Label>
                 <Select>
                   <SelectTrigger id="view">
@@ -326,13 +355,13 @@ export default function AddRoomPage() {
                     <SelectItem value="none">No Specific View</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </div>}
               
               <div className="space-y-2">
-                <Label htmlFor="additionalFeatures">Additional Features</Label>
+                <Label htmlFor="additionalFeatures">{isBusiness ? "Additional Sale Details" : "Additional Features"}</Label>
                 <Textarea 
                   id="additionalFeatures" 
-                  placeholder="Enter any additional features..." 
+                  placeholder={isBusiness ? "Enter any additional sale details..." : "Enter any additional features..."}
                   rows={3}
                 />
               </div>
@@ -351,18 +380,20 @@ export default function AddRoomPage() {
         <TabsContent value="photos" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Room Photos</CardTitle>
+              <CardTitle>{isBusiness ? "Sale Attachments" : "Room Photos"}</CardTitle>
               <CardDescription>
-                Upload photos of your room
+                {isBusiness ? "Add supporting files for this sale" : "Upload photos of your room"}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Main Photo</Label>
+                <Label>{isBusiness ? "Main Attachment" : "Main Photo"}</Label>
                 <div className="h-64 rounded-md border border-dashed flex items-center justify-center bg-muted">
                   <div className="text-center">
                     <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
-                    <p className="mt-2 text-sm font-medium">Upload Main Photo</p>
+                    <p className="mt-2 text-sm font-medium">
+                      {isBusiness ? "Upload Main Attachment" : "Upload Main Photo"}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       Drag and drop or click to browse
                     </p>
@@ -374,14 +405,14 @@ export default function AddRoomPage() {
               </div>
               
               <div className="space-y-2">
-                <Label>Additional Photos</Label>
+                <Label>{isBusiness ? "Additional Attachments" : "Additional Photos"}</Label>
                 <div className="grid grid-cols-3 gap-4">
                   {[1, 2, 3, 4, 5, 6].map((index) => (
                     <div key={index} className="h-32 rounded-md border border-dashed flex items-center justify-center bg-muted">
                       <div className="text-center">
                         <Upload className="mx-auto h-6 w-6 text-muted-foreground" />
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Add Photo
+                          {isBusiness ? "Add Attachment" : "Add Photo"}
                         </p>
                       </div>
                     </div>
@@ -391,10 +422,10 @@ export default function AddRoomPage() {
             </CardContent>
             <CardFooter className="flex justify-between">
               <Button variant="outline" onClick={() => setActiveTab("amenities")}>
-                Previous: Amenities
+                {isBusiness ? "Previous: Sale Details" : "Previous: Amenities"}
               </Button>
-              <Button onClick={handleSubmit} disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save Room"}
+              <Button onClick={handleSubmit} disabled={isSubmitting || isBusiness}>
+                {isSubmitting ? "Saving..." : isBusiness ? "Sales Entry Unavailable" : "Save Room"}
               </Button>
             </CardFooter>
           </Card>

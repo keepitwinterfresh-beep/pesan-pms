@@ -2,6 +2,7 @@
 
 import type * as React from "react"
 import { authClient } from "@/lib/auth-client"
+import { useAppMode } from "@/components/app-mode-provider"
 import {
   BarChart3,
   BedDouble,
@@ -18,8 +19,7 @@ import { NavUser } from "./nav-user"
 import { PropertySwitcher } from "./property-switcher"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar"
 
-const data = {
-  navMain: [
+const getNavMain = (isBusiness: boolean) => [
     {
       title: "Dashboard",
       url: "/dashboard",
@@ -46,10 +46,19 @@ const data = {
       ],
     },
     {
-      title: "Rooms",
+      title: isBusiness ? "Sales" : "Rooms",
       url: "/dashboard/rooms",
-      icon: BedDouble,
-      items: [
+      icon: isBusiness ? CreditCard : BedDouble,
+      items: isBusiness ? [
+        {
+          title: "All Sales",
+          url: "/dashboard/rooms",
+        },
+        {
+          title: "Add Sale",
+          url: "/dashboard/rooms/add",
+        },
+      ] : [
         {
           title: "All Rooms",
           url: "/dashboard/rooms",
@@ -72,7 +81,20 @@ const data = {
       title: "Bookings",
       url: "/dashboard/bookings",
       icon: Calendar,
-      items: [
+      items: isBusiness ? [
+        {
+          title: "All Bookings",
+          url: "/dashboard/bookings",
+        },
+        {
+          title: "New Booking",
+          url: "/dashboard/bookings/new",
+        },
+        {
+          title: "Calendar",
+          url: "/dashboard/bookings/calendar",
+        },
+      ] : [
         {
           title: "All Bookings",
           url: "/dashboard/bookings",
@@ -92,16 +114,16 @@ const data = {
       ],
     },
     {
-      title: "Guests",
+      title: isBusiness ? "Customers" : "Guests",
       url: "/dashboard/guests",
       icon: Users,
       items: [
         {
-          title: "All Guests",
+          title: isBusiness ? "All Customers" : "All Guests",
           url: "/dashboard/guests",
         },
         {
-          title: "Add Guest",
+          title: isBusiness ? "Add Customer" : "Add Guest",
           url: "/dashboard/guests/add",
         },
       ],
@@ -129,7 +151,16 @@ const data = {
       title: "Reports",
       url: "/dashboard/reports",
       icon: BarChart3,
-      items: [
+      items: isBusiness ? [
+        {
+          title: "Revenue",
+          url: "/dashboard/reports/revenue",
+        },
+        {
+          title: "Customer Statistics",
+          url: "/dashboard/reports/guests",
+        },
+      ] : [
         {
           title: "Occupancy",
           url: "/dashboard/reports/occupancy",
@@ -139,7 +170,7 @@ const data = {
           url: "/dashboard/reports/revenue",
         },
         {
-          title: "Guest Statistics",
+          title: isBusiness ? "Customer Statistics" : "Guest Statistics",
           url: "/dashboard/reports/guests",
         },
       ],
@@ -167,12 +198,13 @@ const data = {
         },
       ],
     },
-  ],
-}
+]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session } = authClient.useSession()
+  const { mode } = useAppMode()
 
+  const data = { navMain: getNavMain(mode === "business") }
   const userData = {
     name: session?.user?.name || "Account",
     email: session?.user?.email || "",

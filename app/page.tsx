@@ -5,19 +5,21 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { AppModeSelector } from "@/components/app-mode-selector";
+import { useAppMode } from "@/components/app-mode-provider";
 
 export default function HomePage() {
   const router = useRouter();
   const { data: session, isPending: isLoading } = authClient.useSession();
+  const { mode, isReady } = useAppMode();
 
-  // Redirect to dashboard if logged in
   useEffect(() => {
-    if (session) {
-      router.push("/dashboard");
+    if (session && mode) {
+      router.replace("/dashboard");
     }
-  }, [session, router]);
+  }, [session, mode, router]);
 
-  if (isLoading) {
+  if (isLoading || !isReady || (session && mode)) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
@@ -25,6 +27,12 @@ export default function HomePage() {
       </div>
     );
   }
+
+  if (!mode) {
+    return <AppModeSelector />;
+  }
+
+  const isBusiness = mode === "business";
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -46,9 +54,13 @@ export default function HomePage() {
       <main className="flex-1">
         <section className="py-20 bg-gradient-to-b from-white to-gray-50">
           <div className="container mx-auto px-4 text-center">
-            <h2 className="text-4xl font-bold mb-6">Property Management Made Simple</h2>
+            <h2 className="text-4xl font-bold mb-6">
+              {isBusiness ? "Business Management Made Simple" : "Property Management Made Simple"}
+            </h2>
             <p className="text-xl text-gray-600 mb-10 max-w-3xl mx-auto">
-              P2L AMS is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties.
+              {isBusiness
+                ? "P2L AMS helps you organize your properties, customers, and sales."
+                : "P2L AMS is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties."}
             </p>
             <Button asChild size="lg">
               <Link href="/auth/signup">Get Started</Link>
@@ -65,8 +77,14 @@ export default function HomePage() {
                 <p className="text-gray-600">Easily manage reservations, check-ins, and check-outs with our intuitive interface.</p>
               </div>
               <div className="p-6 border rounded-lg shadow-sm">
-                <h3 className="text-xl font-semibold mb-3">Room Management</h3>
-                <p className="text-gray-600">Track room availability, maintenance, and inventory in real-time.</p>
+                <h3 className="text-xl font-semibold mb-3">
+                  {isBusiness ? "Sales Management" : "Room Management"}
+                </h3>
+                <p className="text-gray-600">
+                  {isBusiness
+                    ? "Keep your sales organized alongside your customer and property information."
+                    : "Track room availability, maintenance, and inventory in real-time."}
+                </p>
               </div>
               <div className="p-6 border rounded-lg shadow-sm">
                 <h3 className="text-xl font-semibold mb-3">Reporting</h3>

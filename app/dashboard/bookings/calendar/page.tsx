@@ -37,6 +37,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAppMode } from "@/components/app-mode-provider";
 
 const properties: { id: number; name: string }[] = [];
 const bookings: {
@@ -99,6 +100,8 @@ const getBookingsForRoomAndDate = (roomId: number, date: Date) => {
 };
 
 export default function BookingCalendarPage() {
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
@@ -201,14 +204,14 @@ export default function BookingCalendarPage() {
             </div>
           </div>
           <CardDescription>
-            View bookings across all rooms
+            {isBusiness ? "View bookings across your sales" : "View bookings across all rooms"}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <div className="min-w-[800px]">
               <div className="grid grid-cols-8 gap-1 mb-2">
-                <div className="font-medium p-2 bg-muted rounded-md">Room</div>
+                <div className="font-medium p-2 bg-muted rounded-md">{isBusiness ? "Sale" : "Room"}</div>
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, index) => (
                   <div key={index} className="font-medium p-2 text-center bg-muted rounded-md">
                     {day}
@@ -234,7 +237,7 @@ export default function BookingCalendarPage() {
                 {/* Room rows */}
                 {filteredRooms.length === 0 ? (
                   <p className="p-4 text-center text-sm text-muted-foreground">
-                    No rooms to display.
+                    No {isBusiness ? "sales" : "rooms"} to display.
                   </p>
                 ) : filteredRooms.map(room => (
                   <div key={room.id} className="grid grid-cols-8 gap-1">

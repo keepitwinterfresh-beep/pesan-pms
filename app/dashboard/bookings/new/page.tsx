@@ -24,6 +24,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Calendar, CreditCard, User } from "lucide-react";
 import Link from "next/link";
+import { useAppMode } from "@/components/app-mode-provider";
 
 const properties: { id: number; name: string }[] = [];
 const rooms: { id: number; name: string; property: number; price: number }[] = [];
@@ -31,6 +32,8 @@ const guests: { id: number; name: string; email: string; phone: string }[] = [];
 
 export default function NewBookingPage() {
   const router = useRouter();
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   const [activeTab, setActiveTab] = useState("details");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<string | undefined>();
@@ -109,7 +112,7 @@ export default function NewBookingPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="details">Booking Details</TabsTrigger>
-          <TabsTrigger value="guest">Guest Information</TabsTrigger>
+          <TabsTrigger value="guest">{isBusiness ? "Customer Information" : "Guest Information"}</TabsTrigger>
           <TabsTrigger value="payment">Payment</TabsTrigger>
         </TabsList>
 
@@ -139,7 +142,7 @@ export default function NewBookingPage() {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="room">Room *</Label>
+                <Label htmlFor="room">{isBusiness ? "Sale" : "Room"} *</Label>
                 <Select 
                   value={selectedRoom} 
                   onValueChange={setSelectedRoom}
@@ -150,14 +153,14 @@ export default function NewBookingPage() {
                       !selectedProperty 
                         ? "Select a property first" 
                         : filteredRooms.length === 0 
-                        ? "No rooms available" 
-                        : "Select room"
+                        ? isBusiness ? "No sales available" : "No rooms available"
+                        : isBusiness ? "Select sale" : "Select room"
                     } />
                   </SelectTrigger>
                   <SelectContent>
                     {filteredRooms.map(room => (
                       <SelectItem key={room.id} value={room.id.toString()}>
-                        {room.name} - ${room.price}/night
+                        {room.name} - ${room.price}{isBusiness ? "" : "/night"}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -230,7 +233,7 @@ export default function NewBookingPage() {
                   <h4 className="font-medium mb-2">Booking Summary</h4>
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between">
-                      <span>Room:</span>
+                      <span>{isBusiness ? "Sale:" : "Room:"}</span>
                       <span>{rooms.find(r => r.id === parseInt(selectedRoom))?.name}</span>
                     </div>
                     <div className="flex justify-between">
@@ -258,7 +261,7 @@ export default function NewBookingPage() {
                 Cancel
               </Button>
               <Button onClick={() => setActiveTab("guest")}>
-                Next: Guest Information
+                {isBusiness ? "Next: Customer Information" : "Next: Guest Information"}
               </Button>
             </CardFooter>
           </Card>
@@ -267,20 +270,20 @@ export default function NewBookingPage() {
         <TabsContent value="guest" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Guest Information</CardTitle>
+              <CardTitle>{isBusiness ? "Customer Information" : "Guest Information"}</CardTitle>
               <CardDescription>
-                Enter or select guest details
+                {`Enter or select ${isBusiness ? "customer" : "guest"} details`}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Select Existing Guest</Label>
+                <Label>{`Select Existing ${isBusiness ? "Customer" : "Guest"}`}</Label>
                 <Select value={selectedGuest} onValueChange={setSelectedGuest}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a guest or enter new details" />
+                    <SelectValue placeholder={`Select a ${isBusiness ? "customer" : "guest"} or enter new details`} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="new">+ Add New Guest</SelectItem>
+                    <SelectItem value="new">+ Add New {isBusiness ? "Customer" : "Guest"}</SelectItem>
                     {guests.map(guest => (
                       <SelectItem key={guest.id} value={guest.id.toString()}>
                         {guest.name} ({guest.email})
@@ -293,23 +296,23 @@ export default function NewBookingPage() {
               {(!selectedGuest || selectedGuest === "new") && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="guestName">Full Name *</Label>
-                    <Input id="guestName" placeholder="Enter guest name" />
+                    <Label htmlFor="guestName">{isBusiness ? "Customer Name" : "Full Name"} *</Label>
+                    <Input id="guestName" placeholder={`Enter ${isBusiness ? "customer" : "guest"} name`} />
                   </div>
                   
                   <div className="space-y-2">
                     <Label htmlFor="guestEmail">Email *</Label>
-                    <Input id="guestEmail" type="email" placeholder="Enter guest email" />
+                    <Input id="guestEmail" type="email" placeholder={`Enter ${isBusiness ? "customer" : "guest"} email`} />
                   </div>
                   
                   <div className="space-y-2">
                     <Label htmlFor="guestPhone">Phone Number *</Label>
-                    <Input id="guestPhone" placeholder="Enter guest phone number" />
+                    <Input id="guestPhone" placeholder={`Enter ${isBusiness ? "customer" : "guest"} phone number`} />
                   </div>
                   
                   <div className="space-y-2">
                     <Label htmlFor="guestAddress">Address</Label>
-                    <Textarea id="guestAddress" placeholder="Enter guest address..." rows={3} />
+                    <Textarea id="guestAddress" placeholder={`Enter ${isBusiness ? "customer" : "guest"} address...`} rows={3} />
                   </div>
                   
                   <div className="space-y-2">
@@ -343,7 +346,7 @@ export default function NewBookingPage() {
                 <h4 className="font-medium mb-2">Booking Summary</h4>
                 <div className="space-y-1 text-sm">
                   <div className="flex justify-between">
-                    <span>Room:</span>
+                    <span>{isBusiness ? "Sale:" : "Room:"}</span>
                     <span>{selectedRoom ? rooms.find(r => r.id === parseInt(selectedRoom))?.name : '-'}</span>
                   </div>
                   <div className="flex justify-between">
@@ -402,7 +405,7 @@ export default function NewBookingPage() {
             </CardContent>
             <CardFooter className="flex justify-between">
               <Button variant="outline" onClick={() => setActiveTab("guest")}>
-                Previous: Guest Information
+                {isBusiness ? "Previous: Customer Information" : "Previous: Guest Information"}
               </Button>
               <Button onClick={handleSubmit} disabled={isSubmitting}>
                 {isSubmitting ? "Saving..." : "Complete Booking"}

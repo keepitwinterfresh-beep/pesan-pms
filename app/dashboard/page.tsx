@@ -42,6 +42,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { useAppMode } from "@/components/app-mode-provider";
 
 const revenueData: { name: string; revenue: number }[] = [];
 const occupancyData: { name: string; occupancy: number }[] = [];
@@ -73,6 +74,8 @@ const upcomingCheckIns: { id: string; guest: string; property: string; room: str
 const upcomingCheckOuts: { id: string; guest: string; property: string; room: string; date: string }[] = [];
 
 export default function DashboardPage() {
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   const [properties, setProperties] = useState<PropertySummary[]>([]);
   const [propertiesLoading, setPropertiesLoading] = useState(true);
   const [propertiesError, setPropertiesError] = useState("");
@@ -119,7 +122,9 @@ export default function DashboardPage() {
       <div>
         <h3 className="text-lg font-medium">Dashboard</h3>
         <p className="text-sm text-muted-foreground">
-          Welcome to your property management dashboard.
+          {isBusiness
+            ? "Welcome to your business dashboard."
+            : "Welcome to your property management dashboard."}
         </p>
       </div>
 
@@ -138,7 +143,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        {!isBusiness && <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between space-y-0">
               <p className="text-sm font-medium text-muted-foreground">Occupancy Rate</p>
@@ -149,7 +154,7 @@ export default function DashboardPage() {
             </div>
             <p className="text-xs text-muted-foreground mt-1">No bookings recorded yet</p>
           </CardContent>
-        </Card>
+        </Card>}
 
         <Card>
           <CardContent className="p-6">
@@ -167,13 +172,17 @@ export default function DashboardPage() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between space-y-0">
-              <p className="text-sm font-medium text-muted-foreground">New Guests</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                {isBusiness ? "New Customers" : "New Guests"}
+              </p>
               <Users className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="flex items-baseline justify-between">
               <h3 className="text-2xl font-semibold">0</h3>
             </div>
-            <p className="text-xs text-muted-foreground mt-1">No guests recorded yet</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              No {isBusiness ? "customers" : "guests"} recorded yet
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -219,7 +228,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        {!isBusiness && <Card>
           <CardHeader>
             <CardTitle>Occupancy Rate</CardTitle>
             <CardDescription>Monthly occupancy percentage</CardDescription>
@@ -244,7 +253,7 @@ export default function DashboardPage() {
               </ResponsiveContainer>}
             </div>
           </CardContent>
-        </Card>
+        </Card>}
       </div>
 
       {/* Booking Sources and Recent Bookings */}
@@ -295,7 +304,7 @@ export default function DashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Guest</TableHead>
+                  <TableHead>{isBusiness ? "Customer" : "Guest"}</TableHead>
                   <TableHead>Property</TableHead>
                   <TableHead>Check In</TableHead>
                   <TableHead>Status</TableHead>
@@ -333,7 +342,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Check-ins and Check-outs */}
-      <Card>
+      {!isBusiness && <Card>
         <CardHeader>
           <CardTitle>Today's Activity</CardTitle>
           <CardDescription>Upcoming check-ins and check-outs</CardDescription>
@@ -392,7 +401,7 @@ export default function DashboardPage() {
             </TabsContent>
           </Tabs>
         </CardContent>
-      </Card>
+      </Card>}
 
       {/* User properties */}
       <Card>
@@ -435,7 +444,7 @@ export default function DashboardPage() {
                   <p className="mt-3 text-sm text-muted-foreground">
                     {property.address}, {property.city}, {property.country}
                   </p>
-                  <p className="mt-1 text-sm">{property.roomCount} rooms</p>
+                  {!isBusiness && <p className="mt-1 text-sm">{property.roomCount} rooms</p>}
                 </div>
               ))}
             </div>

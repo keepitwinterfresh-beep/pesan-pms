@@ -44,6 +44,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { useAppMode } from "@/components/app-mode-provider";
 
 const rooms: {
   id: number;
@@ -61,6 +62,8 @@ export default function RoomsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [propertyFilter, setPropertyFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   
   // Filter rooms based on search term and filters
   const filteredRooms = rooms.filter(room => {
@@ -83,15 +86,15 @@ export default function RoomsPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h3 className="text-lg font-medium">Rooms</h3>
+          <h3 className="text-lg font-medium">{isBusiness ? "Sales" : "Rooms"}</h3>
           <p className="text-sm text-muted-foreground">
-            Manage your rooms and accommodations
+            {isBusiness ? "Manage your sales" : "Manage your rooms and accommodations"}
           </p>
         </div>
         <Button asChild>
           <Link href="/dashboard/rooms/add">
             <Plus className="mr-2 h-4 w-4" />
-            Add Room
+            {isBusiness ? "Add Sale" : "Add Room"}
           </Link>
         </Button>
       </div>
@@ -99,12 +102,12 @@ export default function RoomsPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex justify-between items-center">
-            <CardTitle>All Rooms</CardTitle>
+            <CardTitle>{isBusiness ? "All Sales" : "All Rooms"}</CardTitle>
             <div className="flex space-x-2">
               <div className="relative w-64">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search rooms..."
+                  placeholder={`Search ${isBusiness ? "sales" : "rooms"}...`}
                   className="pl-8"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -117,7 +120,7 @@ export default function RoomsPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>Filter Rooms</DropdownMenuLabel>
+                  <DropdownMenuLabel>{isBusiness ? "Filter Sales" : "Filter Rooms"}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <div className="p-2">
                     <p className="text-xs font-medium mb-2">Property</p>
@@ -144,9 +147,19 @@ export default function RoomsPage() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">All Statuses</SelectItem>
-                        <SelectItem value="available">Available</SelectItem>
-                        <SelectItem value="occupied">Occupied</SelectItem>
-                        <SelectItem value="maintenance">Maintenance</SelectItem>
+                        {isBusiness ? (
+                          <>
+                            <SelectItem value="completed">Completed</SelectItem>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </>
+                        ) : (
+                          <>
+                            <SelectItem value="available">Available</SelectItem>
+                            <SelectItem value="occupied">Occupied</SelectItem>
+                            <SelectItem value="maintenance">Maintenance</SelectItem>
+                          </>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -155,18 +168,18 @@ export default function RoomsPage() {
             </div>
           </div>
           <CardDescription>
-            You have {rooms.length} rooms in total
+            You have {rooms.length} {isBusiness ? "sales" : "rooms"} in total
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Room Name</TableHead>
+                <TableHead>{isBusiness ? "Sale" : "Room Name"}</TableHead>
                 <TableHead>Property</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Capacity</TableHead>
-                <TableHead>Price</TableHead>
+                <TableHead>{isBusiness ? "Category" : "Type"}</TableHead>
+                <TableHead>{isBusiness ? "Quantity" : "Capacity"}</TableHead>
+                <TableHead>{isBusiness ? "Amount" : "Price"}</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -182,8 +195,8 @@ export default function RoomsPage() {
                   </TableCell>
                   <TableCell>{room.property}</TableCell>
                   <TableCell>{room.type}</TableCell>
-                  <TableCell>{room.capacity} guests</TableCell>
-                  <TableCell>${room.price}/night</TableCell>
+                  <TableCell>{isBusiness ? room.capacity : `${room.capacity} guests`}</TableCell>
+                  <TableCell>{isBusiness ? `$${room.price}` : `$${room.price}/night`}</TableCell>
                   <TableCell>
                     <Badge
                       variant={
@@ -231,7 +244,7 @@ export default function RoomsPage() {
               {filteredRooms.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="py-6 text-center text-muted-foreground">
-                    No rooms yet.
+                    No {isBusiness ? "sales" : "rooms"} yet.
                   </TableCell>
                 </TableRow>
               )}

@@ -25,9 +25,12 @@ import { ArrowLeft, Upload, User } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useAppMode } from "@/components/app-mode-provider";
 
 export default function AddGuestPage() {
   const router = useRouter();
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -47,6 +50,7 @@ export default function AddGuestPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusiness) return;
     setIsSubmitting(true);
 
     // Simulate API call
@@ -65,6 +69,12 @@ export default function AddGuestPage() {
 
   return (
     <div className="space-y-6">
+      {isBusiness && (
+        <p role="status" className="rounded-md border bg-muted p-4 text-sm text-muted-foreground">
+          Business mode currently changes the interface labels. Customer records are not saved yet.
+        </p>
+      )}
+
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Button variant="outline" size="icon" asChild>
@@ -73,9 +83,11 @@ export default function AddGuestPage() {
             </Link>
           </Button>
           <div>
-            <h3 className="text-lg font-medium">Add New Guest</h3>
+            <h3 className="text-lg font-medium">
+              {isBusiness ? "Add New Customer" : "Add New Guest"}
+            </h3>
             <p className="text-sm text-muted-foreground">
-              Create a new guest profile
+              {isBusiness ? "Create a new customer profile" : "Create a new guest profile"}
             </p>
           </div>
         </div>
@@ -83,8 +95,8 @@ export default function AddGuestPage() {
           <Button variant="outline" onClick={() => router.push("/dashboard/guests")}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save Guest"}
+          <Button onClick={handleSubmit} disabled={isSubmitting || isBusiness}>
+            {isSubmitting ? "Saving..." : isBusiness ? "Customer Entry Unavailable" : "Save Guest"}
           </Button>
         </div>
       </div>
@@ -92,16 +104,16 @@ export default function AddGuestPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Personal Information</CardTitle>
+            <CardTitle>{isBusiness ? "Customer Information" : "Personal Information"}</CardTitle>
             <CardDescription>
-              Enter the guest's personal details
+              Enter the {isBusiness ? "customer's" : "guest's"} personal details
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex justify-center mb-6">
               <div className="text-center">
                 <Avatar className="h-24 w-24 mx-auto mb-4">
-                  <AvatarImage src="" alt="Guest" />
+                  <AvatarImage src="" alt={isBusiness ? "Customer" : "Guest"} />
                   <AvatarFallback className="text-2xl">{getInitials()}</AvatarFallback>
                 </Avatar>
                 <Button variant="outline" size="sm" className="mt-2">
@@ -213,7 +225,7 @@ export default function AddGuestPage() {
           <CardHeader>
             <CardTitle>Contact Information</CardTitle>
             <CardDescription>
-              Enter the guest's address and additional details
+              Enter the {isBusiness ? "customer's" : "guest's"} address and additional details
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -295,13 +307,13 @@ export default function AddGuestPage() {
                 onCheckedChange={(checked) => setMarketingConsent(checked as boolean)}
               />
               <Label htmlFor="marketingConsent" className="text-sm">
-                Guest agrees to receive marketing communications
+                {isBusiness ? "Customer" : "Guest"} agrees to receive marketing communications
               </Label>
             </div>
           </CardContent>
           <CardFooter className="flex justify-end">
-            <Button onClick={handleSubmit} disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save Guest"}
+            <Button onClick={handleSubmit} disabled={isSubmitting || isBusiness}>
+              {isSubmitting ? "Saving..." : isBusiness ? "Customer Entry Unavailable" : "Save Guest"}
             </Button>
           </CardFooter>
         </Card>

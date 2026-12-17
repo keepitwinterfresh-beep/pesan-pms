@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAppMode } from "@/components/app-mode-provider";
 
 const properties: { id: number; name: string }[] = [];
 
@@ -62,6 +63,8 @@ const topGuests: {
 const bookingSources: { source: string; count: number; percentage: number }[] = [];
 
 export default function GuestReportPage() {
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
@@ -116,9 +119,13 @@ export default function GuestReportPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h3 className="text-lg font-medium">Guest Statistics</h3>
+          <h3 className="text-lg font-medium">
+            {isBusiness ? "Customer Statistics" : "Guest Statistics"}
+          </h3>
           <p className="text-sm text-muted-foreground">
-            Analyze guest demographics and booking patterns
+            {isBusiness
+              ? "Analyze customer demographics and sales patterns"
+              : "Analyze guest demographics and booking patterns"}
           </p>
         </div>
         <div className="flex space-x-2">
@@ -192,7 +199,7 @@ export default function GuestReportPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Total Guests</CardTitle>
+            <CardTitle className="text-sm font-medium">{isBusiness ? "Total Customers" : "Total Guests"}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center">
@@ -203,7 +210,7 @@ export default function GuestReportPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">New Guests</CardTitle>
+            <CardTitle className="text-sm font-medium">{isBusiness ? "New Customers" : "New Guests"}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center">
@@ -214,7 +221,7 @@ export default function GuestReportPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Returning Guests</CardTitle>
+            <CardTitle className="text-sm font-medium">{isBusiness ? "Returning Customers" : "Returning Guests"}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center">
@@ -223,20 +230,20 @@ export default function GuestReportPage() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        {!isBusiness && <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Average Stay</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{guestDemographics.averageStay} days</div>
           </CardContent>
-        </Card>
+        </Card>}
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Demographics</TabsTrigger>
-          <TabsTrigger value="top-guests">Top Guests</TabsTrigger>
+          <TabsTrigger value="top-guests">{isBusiness ? "Top Customers" : "Top Guests"}</TabsTrigger>
           <TabsTrigger value="booking-sources">Booking Sources</TabsTrigger>
         </TabsList>
 
@@ -244,9 +251,11 @@ export default function GuestReportPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Guest Countries</CardTitle>
+                <CardTitle>{isBusiness ? "Customer Countries" : "Guest Countries"}</CardTitle>
                 <CardDescription>
-                  Distribution of guests by country of origin
+                  {isBusiness
+                    ? "Distribution of customers by country"
+                    : "Distribution of guests by country of origin"}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -258,7 +267,9 @@ export default function GuestReportPage() {
                 </div>
                 <div className="space-y-2">
                   {guestDemographics.countries.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No guest data yet.</p>
+                    <p className="text-sm text-muted-foreground">
+                      No {isBusiness ? "customer" : "guest"} data yet.
+                    </p>
                   ) : guestDemographics.countries.map((country, index) => (
                     <div key={index} className="flex items-center justify-between">
                       <div className="flex items-center">
@@ -277,7 +288,7 @@ export default function GuestReportPage() {
               <CardHeader>
                 <CardTitle>Age Distribution</CardTitle>
                 <CardDescription>
-                  Distribution of guests by age group
+                  {isBusiness ? "Distribution of customers by age group" : "Distribution of guests by age group"}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -289,7 +300,9 @@ export default function GuestReportPage() {
                 </div>
                 <div className="space-y-2">
                   {guestDemographics.ageGroups.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No guest data yet.</p>
+                    <p className="text-sm text-muted-foreground">
+                      No {isBusiness ? "customer" : "guest"} data yet.
+                    </p>
                   ) : guestDemographics.ageGroups.map((ageGroup, index) => (
                     <div key={index} className="flex items-center justify-between">
                       <div className="flex items-center">
@@ -310,9 +323,13 @@ export default function GuestReportPage() {
         <TabsContent value="top-guests" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Top Guests by Number of Stays</CardTitle>
+              <CardTitle>
+                {isBusiness ? "Top Customers by Number of Sales" : "Top Guests by Number of Stays"}
+              </CardTitle>
               <CardDescription>
-                Guests with the most frequent stays at your properties
+                {isBusiness
+                  ? "Customers with the most sales at your properties"
+                  : "Guests with the most frequent stays at your properties"}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -320,12 +337,12 @@ export default function GuestReportPage() {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs uppercase bg-muted">
                     <tr>
-                      <th scope="col" className="px-6 py-3">Guest</th>
+                      <th scope="col" className="px-6 py-3">{isBusiness ? "Customer" : "Guest"}</th>
                       <th scope="col" className="px-6 py-3">Email</th>
                       <th scope="col" className="px-6 py-3">Country</th>
-                      <th scope="col" className="px-6 py-3">Stays</th>
-                      <th scope="col" className="px-6 py-3">Total Spent</th>
-                      <th scope="col" className="px-6 py-3">Last Stay</th>
+                      <th scope="col" className="px-6 py-3">{isBusiness ? "Sales" : "Stays"}</th>
+                      <th scope="col" className="px-6 py-3">{isBusiness ? "Total Purchases" : "Total Spent"}</th>
+                      <th scope="col" className="px-6 py-3">{isBusiness ? "Last Sale" : "Last Stay"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -349,7 +366,7 @@ export default function GuestReportPage() {
                     {topGuests.length === 0 && (
                       <tr>
                         <td colSpan={6} className="px-6 py-6 text-center text-muted-foreground">
-                          No guest data yet.
+                          No {isBusiness ? "customer" : "guest"} data yet.
                         </td>
                       </tr>
                     )}

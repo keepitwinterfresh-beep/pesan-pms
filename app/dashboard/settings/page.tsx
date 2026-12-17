@@ -8,10 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAppMode } from "@/components/app-mode-provider";
 
 export default function SettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { mode, setMode } = useAppMode();
   const tabParam = searchParams.get("tab");
 
   const [activeTab, setActiveTab] = useState("general");
@@ -56,6 +58,20 @@ export default function SettingsPage() {
         </p>
       </div>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Application Setup</CardTitle>
+          <CardDescription>
+            Current setup: {mode === "business" ? "Business" : "Hotel"}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button type="button" variant="outline" onClick={() => setMode(null)}>
+            Change setup
+          </Button>
+        </CardContent>
+      </Card>
+
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <TabsList>
           <TabsTrigger value="general">General</TabsTrigger>
@@ -69,18 +85,20 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>General Settings</CardTitle>
               <CardDescription>
-                Configure your property management system
+                {mode === "business"
+                  ? "Configure your business management system"
+                  : "Configure your property management system"}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSaveSettings} className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="hotelName">Property Name</Label>
+                  <Label htmlFor="hotelName">{mode === "business" ? "Business Name" : "Property Name"}</Label>
                   <Input
                     id="hotelName"
                     value={hotelName}
                     onChange={(e) => setHotelName(e.target.value)}
-                    placeholder="Your property name"
+                    placeholder={mode === "business" ? "Your business name" : "Your property name"}
                   />
                 </div>
                 <div className="grid gap-2">
