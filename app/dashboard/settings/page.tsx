@@ -17,7 +17,7 @@ export default function SettingsPage() {
   const tabParam = searchParams.get("tab");
 
   const [activeTab, setActiveTab] = useState("general");
-  const [hotelName, setHotelName] = useState("P2L AMS");
+  const [hotelName, setHotelName] = useState("ALEO");
   const [currency, setCurrency] = useState("USD");
   const [timezone, setTimezone] = useState("UTC");
   const [isLoading, setIsLoading] = useState(false);

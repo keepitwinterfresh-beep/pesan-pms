@@ -20,15 +20,23 @@ const bookingInputSchema = z.object({
   guestId: z.string().uuid().optional(),
   newGuest: z.object({
     name: z.string().trim().min(1).max(120),
-    email: z.string().trim().email().max(254),
-    phone: z.string().trim().min(1).max(64),
+    email: z.string().trim().email().max(254).nullable().optional(),
+    phone: z.string().trim().min(1).max(64).nullable().optional(),
+    address: z.string().trim().max(255).nullable().optional(),
+    city: z.string().trim().max(120).nullable().optional(),
+    state: z.string().trim().max(120).nullable().optional(),
+    country: z.string().trim().max(120).nullable().optional(),
+    zipCode: z.string().trim().max(32).nullable().optional(),
+    idType: z.string().trim().max(80).nullable().optional(),
+    idNumber: z.string().trim().max(120).nullable().optional(),
+    notes: z.string().trim().max(2000).nullable().optional(),
   }).optional(),
   checkIn: bookingDateSchema,
   checkOut: bookingDateSchema,
   adults: z.number().int().min(1).max(20),
   children: z.number().int().min(0).max(20),
   totalAmount: z.number().int().min(0).max(1000000000),
-  bookingStatus: z.enum(["confirmed", "pending"]).default("confirmed"),
+  bookingStatus: z.enum(["confirmed", "pending", "checked-in"]).default("confirmed"),
   source: z.enum(BOOKING_SOURCES).default("direct"),
   notes: z.string().trim().max(2000).nullable().optional(),
 }).refine((booking) => booking.checkOut > booking.checkIn, {
@@ -58,6 +66,14 @@ export async function GET() {
         guestName: guests.name,
         guestEmail: guests.email,
         guestPhone: guests.phone,
+        guestAddress: guests.address,
+        guestCity: guests.city,
+        guestState: guests.state,
+        guestCountry: guests.country,
+        guestZipCode: guests.zipCode,
+        guestIdType: guests.idType,
+        guestIdNumber: guests.idNumber,
+        guestNotes: guests.notes,
         checkIn: bookings.checkIn,
         checkOut: bookings.checkOut,
         adults: bookings.adults,
@@ -126,6 +142,22 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     }
+    if (
+      input.bookingStatus === "checked-in" &&
+      (room.status === "occupied_clean" || room.status === "occupied_dirty")
+    ) {
+      return NextResponse.json({ error: "This room is already occupied." }, { status: 409 });
+    }
+    if (
+      input.bookingStatus === "checked-in" &&
+      (input.checkIn > new Date().toISOString().slice(0, 10) ||
+        input.checkOut <= new Date().toISOString().slice(0, 10))
+    ) {
+      return NextResponse.json(
+        { error: "A guest can only be checked in during their stay dates." },
+        { status: 400 },
+      );
+    }
 
     if (input.guestId) {
       const [guest] = await db
@@ -145,6 +177,7 @@ export async function POST(request: Request) {
         .where(and(
           eq(bookings.roomId, input.roomId),
           ne(bookings.bookingStatus, "cancelled"),
+          ne(bookings.bookingStatus, "checked-out"),
           lt(bookings.checkIn, input.checkOut),
           gt(bookings.checkOut, input.checkIn),
         ))
@@ -161,8 +194,16 @@ export async function POST(request: Request) {
             id: randomUUID(),
             userId: session.user.id,
             name: input.newGuest.name,
-            email: input.newGuest.email,
-            phone: input.newGuest.phone,
+            email: input.newGuest.email ?? null,
+            phone: input.newGuest.phone ?? null,
+            address: input.newGuest.address ?? null,
+            city: input.newGuest.city ?? null,
+            state: input.newGuest.state ?? null,
+            country: input.newGuest.country ?? null,
+            zipCode: input.newGuest.zipCode ?? null,
+            idType: input.newGuest.idType ?? null,
+            idNumber: input.newGuest.idNumber ?? null,
+            notes: input.newGuest.notes ?? null,
             createdAt: now,
             updatedAt: now,
           })
@@ -196,6 +237,12 @@ export async function POST(request: Request) {
         })
         .returning()
         .all();
+      if (input.bookingStatus === "checked-in") {
+        tx.update(rooms)
+          .set({ status: "occupied_clean", updatedAt: now })
+          .where(eq(rooms.id, input.roomId))
+          .run();
+      }
       return booking;
     });
 

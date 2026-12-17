@@ -12,7 +12,7 @@ const propertyInputSchema = z.object({
   address: z.string().trim().min(1).max(255),
   city: z.string().trim().min(1).max(120),
   state: z.string().trim().max(120).nullable().optional(),
-  country: z.string().trim().min(1).max(120),
+  country: z.string().trim().max(120).nullable().optional(),
   zipCode: z.string().trim().max(32).nullable().optional(),
   phone: z.string().trim().max(64).nullable().optional(),
   email: z.string().trim().max(254).nullable().optional(),
@@ -73,6 +73,7 @@ export async function POST(request: Request) {
       .insert(properties)
       .values({
         ...parsed.data,
+        country: parsed.data.country ?? "",
         id: randomUUID(),
         userId: session.user.id,
         createdAt: now,

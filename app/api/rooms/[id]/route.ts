@@ -6,9 +6,12 @@ import { bookings, properties, rooms } from "@/db/schema";
 import { ROOM_STATUSES } from "@/lib/room-status";
 import { requireAuth } from "@/lib/auth-server";
 
-const roomStatusSchema = z.object({
-  status: z.enum(ROOM_STATUSES),
-});
+const roomUpdateSchema = z
+  .object({
+    status: z.enum(ROOM_STATUSES).optional(),
+    rate: z.number().int().min(0).max(100000000).optional(),
+  })
+  .refine((value) => value.status !== undefined || value.rate !== undefined);
 
 export async function PATCH(
   request: Request,
@@ -28,9 +31,12 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = roomStatusSchema.safeParse(body);
+  const parsed = roomUpdateSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Choose a valid room status" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Choose a valid room status or nightly rate" },
+      { status: 400 },
+    );
   }
 
   try {
@@ -46,14 +52,18 @@ export async function PATCH(
 
     const [updatedRoom] = await db
       .update(rooms)
-      .set({ status: parsed.data.status, updatedAt: new Date() })
+      .set({
+        ...(parsed.data.status === undefined ? {} : { status: parsed.data.status }),
+        ...(parsed.data.rate === undefined ? {} : { rate: parsed.data.rate }),
+        updatedAt: new Date(),
+      })
       .where(eq(rooms.id, id))
       .returning();
 
     return NextResponse.json({ room: updatedRoom });
   } catch (error) {
-    console.error("Failed to update room status", error);
-    return NextResponse.json({ error: "Failed to update room status" }, { status: 500 });
+    console.error("Failed to update room", error);
+    return NextResponse.json({ error: "Failed to update room" }, { status: 500 });
   }
 }
 

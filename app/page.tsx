@@ -39,7 +39,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <header className="glass-panel rounded-none border-x-0 border-t-0">
         <div className="container mx-auto px-4 py-6 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-primary">P2L AMS</h1>
+          <h1 className="text-2xl font-bold text-primary">ALEO</h1>
           <div className="space-x-4">
             <Button asChild variant="outline">
               <Link href="/auth/login">Login</Link>
@@ -59,8 +59,8 @@ export default function HomePage() {
             </h2>
             <p className="text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
               {isBusiness
-                ? "P2L AMS helps you organize your properties, customers, and sales."
-                : "P2L AMS is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties."}
+                ? "ALEO helps you organize your properties, customers, and sales."
+                : "ALEO is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties."}
             </p>
             <Button asChild size="lg">
               <Link href="/auth/signup">Get Started</Link>
@@ -99,7 +99,7 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="mb-6 md:mb-0">
-              <h2 className="text-2xl font-bold">P2L AMS</h2>
+              <h2 className="text-2xl font-bold">ALEO</h2>
               <p className="mt-2 text-gray-400">Open-source property management system</p>
             </div>
             <div className="flex space-x-6">
@@ -109,7 +109,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
-            <p>© {new Date().getFullYear()} P2L AMS. Licensed under MIT.</p>
+            <p>© {new Date().getFullYear()} ALEO. Licensed under MIT.</p>
           </div>
         </div>
       </footer>

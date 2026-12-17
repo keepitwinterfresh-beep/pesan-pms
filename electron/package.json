@@ -1,8 +1,8 @@
 {
   "name": "p2l-ams-desktop",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
-  "description": "Windows desktop application for P2L AMS",
+  "description": "Windows desktop application for ALEO",
   "author": "P2L AMS",
   "repository": {
     "type": "git",

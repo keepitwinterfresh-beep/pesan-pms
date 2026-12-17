@@ -9,6 +9,7 @@ import {
   Building,
   Calendar,
   CreditCard,
+  FileText,
   Home,
   Settings,
   Users,
@@ -54,6 +55,23 @@ const getNavMain = (isBusiness: boolean) => [
         },
       ],
     },
+    ...(!isBusiness
+      ? [{
+          title: "Folio",
+          url: "/dashboard/folios/edit",
+          icon: FileText,
+          items: [
+            {
+              title: "New Folio",
+              url: "/dashboard/folios/new",
+            },
+            {
+              title: "Edit Folio",
+              url: "/dashboard/folios/edit",
+            },
+          ],
+        }]
+      : []),
     {
       title: isBusiness ? "Sales" : "Rooms",
       url: "/dashboard/rooms",

@@ -16,6 +16,7 @@ type PropertyRecord = {
   type: "hotel" | "homestay" | "villa" | "apartment" | "other";
   address: string;
   city: string;
+  state: string | null;
   country: string;
   roomCount: number;
 };
@@ -38,8 +39,8 @@ export default function PropertiesPage() {
   const [type, setType] = useState<PropertyRecord["type"]>("hotel");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
-  const [country, setCountry] = useState("");
-  const [roomCount, setRoomCount] = useState(1);
+  const [state, setState] = useState("");
+  const [roomCount, setRoomCount] = useState("1");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -80,7 +81,14 @@ export default function PropertiesPage() {
       const response = await fetch("/api/properties", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, type: isBusiness ? "other" : type, address, city, country, roomCount }),
+        body: JSON.stringify({
+          name,
+          type: isBusiness ? "other" : type,
+          address,
+          city,
+          state: state || null,
+          roomCount: Number(roomCount),
+        }),
       });
       const result: PropertyResponse = await response.json();
       if (!response.ok || !result.property) {
@@ -92,8 +100,8 @@ export default function PropertiesPage() {
       setType("hotel");
       setAddress("");
       setCity("");
-      setCountry("");
-      setRoomCount(1);
+      setState("");
+      setRoomCount("1");
     } catch (addError) {
       setError(addError instanceof Error ? addError.message : `Failed to add ${isBusiness ? "business" : "property"}`);
     } finally {
@@ -102,6 +110,14 @@ export default function PropertiesPage() {
   };
 
   const handleDeleteProperty = async (id: string) => {
+    const property = properties.find((item) => item.id === id);
+    if (!property) return;
+
+    const confirmed = window.confirm(
+      `Permanently delete "${property.name}"? Any linked rooms, bookings, and payment records will also be deleted. Guest profiles and sales will remain; linked sales will be unassigned.`
+    );
+    if (!confirmed) return;
+
     setError("");
     setDeletingId(id);
 
@@ -207,12 +223,11 @@ export default function PropertiesPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="property-country">Country</Label>
+                  <Label htmlFor="property-state">State/Province</Label>
                   <Input
-                    id="property-country"
-                    value={country}
-                    onChange={(event) => setCountry(event.target.value)}
-                    required
+                    id="property-state"
+                    value={state}
+                    onChange={(event) => setState(event.target.value)}
                   />
                 </div>
               </div>
@@ -220,11 +235,14 @@ export default function PropertiesPage() {
                 <Label htmlFor="property-rooms">Number of Rooms</Label>
                 <Input
                   id="property-rooms"
-                  type="number"
-                  min="1"
-                  max="10000"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={5}
                   value={roomCount}
-                  onChange={(event) => setRoomCount(Number(event.target.value))}
+                  onChange={(event) =>
+                    setRoomCount(event.target.value.replace(/\D/g, "").slice(0, 5))
+                  }
                   required
                 />
               </div>}
@@ -281,7 +299,9 @@ export default function PropertiesPage() {
                   <CardContent>
                     <div className="text-sm">
                       <p className="text-muted-foreground">
-                        {property.address}, {property.city}, {property.country}
+                        {[property.address, property.city, property.state, property.country]
+                          .filter(Boolean)
+                          .join(", ")}
                       </p>
                       {!isBusiness && <p className="mt-1">{property.roomCount} rooms</p>}
                     </div>

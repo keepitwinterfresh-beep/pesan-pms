@@ -5,7 +5,7 @@ import { AppModeProvider } from '@/components/app-mode-provider'
 import { Toaster } from '@/components/ui/sonner'
 
 export const metadata: Metadata = {
-  title: 'P2L AMS',
+  title: 'ALEO',
   description: 'Property management system for hotels, homestays, villas, and other accommodation properties',
   generator: 'Next.js',
 }

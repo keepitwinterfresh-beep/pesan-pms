@@ -55,6 +55,7 @@ export async function GET() {
       .where(and(
         eq(properties.userId, session.user.id),
         ne(bookings.bookingStatus, "cancelled"),
+        ne(bookings.bookingStatus, "checked-out"),
         lte(bookings.checkIn, today),
         gte(bookings.checkOut, today),
       ))

@@ -54,8 +54,8 @@ export default function AddGuestPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: [firstName.trim(), lastName.trim()].filter(Boolean).join(" "),
-          email,
-          phone,
+          email: email.trim() || null,
+          phone: phone.trim() || null,
           address,
           city,
           state,
@@ -143,11 +143,10 @@ export default function AddGuestPage() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address *</Label>
+              <Label htmlFor="email">Email Address (optional)</Label>
               <Input 
                 id="email" 
                 type="email"
-                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="john.smith@example.com" 
@@ -155,10 +154,9 @@ export default function AddGuestPage() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number *</Label>
+              <Label htmlFor="phone">Phone Number (optional)</Label>
               <Input 
                 id="phone" 
-                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+1 (555) 123-4567" 

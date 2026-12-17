@@ -69,12 +69,30 @@ type RoomActionResponse = {
 };
 
 const statusColorClasses: Record<RoomStatus, string> = {
-  occupied_clean: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-  occupied_dirty: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
-  maintenance: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
+  occupied_clean: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  occupied_dirty: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  maintenance: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
   reserved: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
   vacant_dirty: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
-  vacant_clean: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200",
+  vacant_clean: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+};
+
+const cardStatusLabels: Record<RoomStatus, string> = {
+  occupied_clean: "Occupied",
+  occupied_dirty: "Occupied",
+  maintenance: "MAINT.",
+  reserved: "V/Ready",
+  vacant_dirty: "V/Dirty",
+  vacant_clean: "V/Clean",
+};
+
+const cardGlowClasses: Record<RoomStatus, string> = {
+  occupied_clean: "border-red-500/60 shadow-[0_0_18px_rgba(239,68,68,0.28)]",
+  occupied_dirty: "border-red-500/60 shadow-[0_0_18px_rgba(239,68,68,0.28)]",
+  maintenance: "border-blue-500/60 shadow-[0_0_18px_rgba(59,130,246,0.28)]",
+  reserved: "border-border shadow-sm",
+  vacant_dirty: "border-orange-500/60 shadow-[0_0_18px_rgba(249,115,22,0.28)]",
+  vacant_clean: "border-emerald-500/60 shadow-[0_0_18px_rgba(16,185,129,0.28)]",
 };
 
 function formatDate(date: string) {
@@ -84,6 +102,8 @@ function formatDate(date: string) {
 export default function RoomsPage() {
   const { mode } = useAppMode();
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [rateDrafts, setRateDrafts] = useState<Record<string, string>>({});
+  const [savingRateRoomId, setSavingRateRoomId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [propertyFilter, setPropertyFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -108,11 +128,13 @@ export default function RoomsPage() {
         if (!response.ok) throw new Error(result.error || "Failed to load rooms");
         if (!Array.isArray(result.rooms)) throw new Error("The room list could not be read");
         if (!cancelled) {
-          setRooms(
-            result.rooms.map((room) => ({
-              ...room,
-              status: normalizeRoomStatus(room.status),
-            })),
+          const loadedRooms = result.rooms.map((room) => ({
+            ...room,
+            status: normalizeRoomStatus(room.status),
+          }));
+          setRooms(loadedRooms);
+          setRateDrafts(
+            Object.fromEntries(loadedRooms.map((room) => [room.id, String(room.rate)])),
           );
         }
       } catch (error) {
@@ -170,6 +192,40 @@ export default function RoomsPage() {
     }
   }
 
+  async function updateRoomRate(roomId: string) {
+    const rawRate = rateDrafts[roomId] ?? "";
+    const rate = Number(rawRate);
+    if (
+      rawRate.trim() === "" ||
+      !Number.isSafeInteger(rate) ||
+      rate < 0 ||
+      rate > 100000000
+    ) {
+      setErrorMessage("Enter a whole nightly rate between $0 and $100,000,000.");
+      return;
+    }
+
+    setErrorMessage("");
+    setSavingRateRoomId(roomId);
+    try {
+      const response = await fetch(`/api/rooms/${roomId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rate }),
+      });
+      const result: RoomActionResponse = await response.json();
+      if (!response.ok) throw new Error(result.error || "Failed to update room rate");
+      setRooms((current) =>
+        current.map((room) => (room.id === roomId ? { ...room, rate } : room)),
+      );
+      setRateDrafts((current) => ({ ...current, [roomId]: String(rate) }));
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Failed to update room rate");
+    } finally {
+      setSavingRateRoomId((current) => (current === roomId ? null : current));
+    }
+  }
+
   async function deleteRoom(room: Room) {
     if (!window.confirm(`Delete ${room.name}? This cannot be undone.`)) return;
 
@@ -205,6 +261,34 @@ export default function RoomsPage() {
           ))}
         </SelectContent>
       </Select>
+    );
+  }
+
+  function renderRateEditor(room: Room) {
+    return (
+      <div className="flex items-center gap-2">
+        <Input
+          type="number"
+          min={0}
+          max={100000000}
+          step={1}
+          aria-label={`Nightly rate for ${room.name}`}
+          className="w-24"
+          value={rateDrafts[room.id] ?? String(room.rate)}
+          onChange={(event) =>
+            setRateDrafts((current) => ({ ...current, [room.id]: event.target.value }))
+          }
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={savingRateRoomId === room.id}
+          onClick={() => void updateRoomRate(room.id)}
+        >
+          {savingRateRoomId === room.id ? "Saving..." : "Save"}
+        </Button>
+      </div>
     );
   }
 
@@ -337,7 +421,7 @@ export default function RoomsPage() {
                     <TableCell>{room.propertyName}</TableCell>
                     <TableCell>{room.type}</TableCell>
                     <TableCell>{room.capacity} guests</TableCell>
-                    <TableCell>${room.rate}/night</TableCell>
+                    <TableCell>{renderRateEditor(room)}</TableCell>
                     <TableCell>{renderStatusSelect(room)}</TableCell>
                     <TableCell className="text-right">
                       <Button
@@ -357,7 +441,7 @@ export default function RoomsPage() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filteredRooms.map((room) => (
-                <Card key={room.id} className="rounded-2xl border shadow-sm">
+                <Card key={room.id} className={`rounded-2xl border ${cardGlowClasses[room.status]}`}>
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -370,7 +454,7 @@ export default function RoomsPage() {
                         </div>
                       </div>
                       <Badge className={statusColorClasses[room.status]}>
-                        {ROOM_STATUS_LABELS[room.status]}
+                        {cardStatusLabels[room.status]}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -384,9 +468,9 @@ export default function RoomsPage() {
                         <p className="text-muted-foreground">Capacity</p>
                         <p className="font-medium">{room.capacity} guests</p>
                       </div>
-                      <div>
+                      <div className="col-span-2">
                         <p className="text-muted-foreground">Rate</p>
-                        <p className="font-medium">${room.rate}/night</p>
+                        {renderRateEditor(room)}
                       </div>
                     </div>
                     {room.status === "occupied_clean" || room.status === "occupied_dirty" ? (

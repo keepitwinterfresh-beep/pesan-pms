@@ -100,7 +100,7 @@ function startServer(userDataPath) {
   serverProcess.on('exit', (code) => {
     if (!quitting && mainWindow) {
       dialog.showErrorBox(
-        'P2L AMS stopped',
+        'ALEO stopped',
         `The local application server stopped (code ${code}). Details are in ${path.join(app.getPath('userData'), 'server.log')}.`,
       )
       app.quit()
@@ -171,7 +171,7 @@ function isAppUrl(url) {
 
 function showStartupError(error) {
   const logPath = path.join(app.getPath('userData'), 'server.log')
-  dialog.showErrorBox('P2L AMS could not start', `${error.message}\n\nLog file: ${logPath}`)
+  dialog.showErrorBox('ALEO could not start', `${error.message}\n\nLog file: ${logPath}`)
   app.quit()
 }
 

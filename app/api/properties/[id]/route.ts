@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { properties } from "@/db/schema";
+import { bookings, payments, properties, rooms } from "@/db/schema";
 import { requireAuth } from "@/lib/auth-server";
 
 export async function DELETE(
@@ -16,10 +16,30 @@ export async function DELETE(
 
   const { id } = await params;
   try {
-    const [deletedProperty] = await db
-      .delete(properties)
-      .where(and(eq(properties.id, id), eq(properties.userId, session.user.id)))
-      .returning({ id: properties.id });
+    const deletedProperty = db.transaction((tx) => {
+      const [property] = tx
+        .select({ id: properties.id })
+        .from(properties)
+        .where(and(eq(properties.id, id), eq(properties.userId, session.user.id)))
+        .limit(1)
+        .all();
+
+      if (!property) return false;
+
+      const propertyBookingIds = tx
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(eq(bookings.propertyId, id));
+
+      tx.delete(payments)
+        .where(inArray(payments.bookingId, propertyBookingIds))
+        .run();
+      tx.delete(bookings).where(eq(bookings.propertyId, id)).run();
+      tx.delete(rooms).where(eq(rooms.propertyId, id)).run();
+      tx.delete(properties).where(eq(properties.id, id)).run();
+
+      return true;
+    });
 
     if (!deletedProperty) {
       return NextResponse.json({ error: "Property not found" }, { status: 404 });

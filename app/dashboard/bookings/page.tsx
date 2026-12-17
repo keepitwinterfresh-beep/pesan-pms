@@ -208,6 +208,8 @@ export default function BookingsPage() {
                   <SelectItem value="all">All statuses</SelectItem>
                   <SelectItem value="confirmed">Confirmed</SelectItem>
                   <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="checked-in">Checked in</SelectItem>
+                  <SelectItem value="checked-out">Checked out</SelectItem>
                   <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
               </Select>

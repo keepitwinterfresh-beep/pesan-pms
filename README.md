@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/placeholder-logo.png" alt="Pesan PMS Logo" width="500"/>
+  <img src="public/placeholder-logo.png" alt="ALEO Logo" width="500"/>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong>P2L AMS</strong> is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties.
+  <strong>ALEO</strong> is a property management system designed to help manage hotels, homestays, villas, and other accommodation properties.
 </p>
 
 <p align="center">
@@ -25,6 +25,7 @@
 - **Booking Management**: Create reservations and record sources such as Booking.com and Expedia manually
 - **Guest and Customer Management**: Store and manage guest or customer records
 - **Room Board**: View hotel rooms as cards or a list and track six housekeeping statuses
+- **Guest Folios**: Create stays, update guest and room details, extend check-out dates, record payments, and check guests out
 - **Sales Management**: Record, search, and remove business sales
 - **Printable Payment Receipts**: Print a receipt preview from the New Payment screen
 - **Staff Management**: Manage staff schedules and permissions
@@ -51,7 +52,7 @@
 
 ## Getting Started
 
-There are two ways to use P2L AMS:
+There are two ways to use ALEO:
 
 1. Self-host the application
 2. Contribute to the project development
@@ -113,7 +114,7 @@ The Docker setup will:
 
 ## Windows Desktop Installer
 
-The Windows installer bundles the application, a Node.js runtime, and its SQLite database template. It creates a desktop shortcut; each Windows account keeps its own database in the P2L AMS application data folder.
+The ALEO Windows installer bundles the application, a Node.js runtime, and its SQLite database template. It creates an ALEO desktop shortcut. Upgrades continue using the existing `P2L AMS` application data folder so existing local databases remain available.
 
 On a Windows x64 build machine with Node.js 22 and Bun installed:
 
@@ -122,7 +123,7 @@ bun install
 bun run desktop:build
 ```
 
-The installer is written to `release/P2L-AMS-Setup-0.1.0-x64.exe`. It is not code-signed, so Windows may display a SmartScreen warning when it is first downloaded.
+The installer is written to `release/ALEO-Setup-0.1.10-x64.exe`. It is not code-signed, so Windows may display a SmartScreen warning when it is first downloaded.
 
 ## Contributing
 
@@ -151,4 +152,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ##
 
-<p align="center">Made with ❤️ by the P2L AMS team</p>
+<p align="center">Made with ❤️ by the ALEO team</p>

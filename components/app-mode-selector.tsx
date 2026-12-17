@@ -10,10 +10,10 @@ export function AppModeSelector() {
     <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
       <div className="w-full max-w-3xl space-y-8">
         <div className="text-center">
-          <p className="text-sm font-semibold text-primary">P2L AMS</p>
+          <p className="text-sm font-semibold text-primary">ALEO</p>
           <h1 className="mt-2 text-3xl font-bold">Choose your mode</h1>
           <p className="mt-2 text-muted-foreground">
-            Select how you want P2L AMS to be organized on this computer.
+            Select how you want ALEO to be organized on this computer.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">

@@ -4,7 +4,7 @@ const projectRoot = path.resolve(__dirname)
 
 module.exports = {
   appId: 'com.pesan.pms',
-  productName: 'P2L AMS',
+  productName: 'ALEO',
   electronVersion: require(path.join(projectRoot, 'node_modules', 'electron', 'package.json')).version,
   npmRebuild: false,
   directories: {
@@ -24,7 +24,7 @@ module.exports = {
   ],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
-    artifactName: 'P2L-AMS-Setup-${version}-x64.${ext}',
+    artifactName: 'ALEO-Setup-${version}-x64.${ext}',
   },
   nsis: {
     oneClick: false,
@@ -32,6 +32,6 @@ module.exports = {
     allowToChangeInstallationDirectory: true,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
-    shortcutName: 'P2L AMS',
+    shortcutName: 'ALEO',
   },
 }

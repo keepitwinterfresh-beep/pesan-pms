@@ -8,8 +8,8 @@ import { randomUUID } from "node:crypto";
 
 const contactInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  email: z.string().trim().email().max(254),
-  phone: z.string().trim().min(1).max(64),
+  email: z.string().trim().email().max(254).nullable().optional(),
+  phone: z.string().trim().min(1).max(64).nullable().optional(),
   address: z.string().trim().max(255).nullable().optional(),
   city: z.string().trim().max(120).nullable().optional(),
   state: z.string().trim().max(120).nullable().optional(),
@@ -69,6 +69,8 @@ export async function POST(request: Request) {
       .insert(guests)
       .values({
         ...parsed.data,
+        email: parsed.data.email ?? null,
+        phone: parsed.data.phone ?? null,
         id: randomUUID(),
         userId: session.user.id,
         createdAt: now,

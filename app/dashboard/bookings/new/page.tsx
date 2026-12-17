@@ -198,8 +198,8 @@ export default function NewBookingPage() {
             ? {
                 newGuest: {
                   name: guestName,
-                  email: guestEmail,
-                  phone: guestPhone,
+                  email: guestEmail.trim() || null,
+                  phone: guestPhone.trim() || null,
                 },
               }
             : { guestId: selectedGuest }),
@@ -455,24 +455,22 @@ export default function NewBookingPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="guestEmail">Guest email *</Label>
+                  <Label htmlFor="guestEmail">Guest email (optional)</Label>
                   <Input
                     id="guestEmail"
                     type="email"
                     value={guestEmail}
                     onChange={(event) => setGuestEmail(event.target.value)}
                     maxLength={254}
-                    required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="guestPhone">Guest phone *</Label>
+                  <Label htmlFor="guestPhone">Guest phone (optional)</Label>
                   <Input
                     id="guestPhone"
                     value={guestPhone}
                     onChange={(event) => setGuestPhone(event.target.value)}
                     maxLength={64}
-                    required
                   />
                 </div>
               </>

@@ -24,9 +24,8 @@ export default function AddPropertyPage() {
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
-  const [country, setCountry] = useState("");
   const [zipCode, setZipCode] = useState("");
-  const [roomCount, setRoomCount] = useState(1);
+  const [roomCount, setRoomCount] = useState("1");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
@@ -49,9 +48,8 @@ export default function AddPropertyPage() {
           address,
           city,
           state: state || null,
-          country,
           zipCode: zipCode || null,
-          roomCount: isBusiness ? 1 : roomCount,
+          roomCount: isBusiness ? 1 : Number(roomCount),
           phone: phone || null,
           email: email || null,
           website: website || null,
@@ -168,36 +166,27 @@ export default function AddPropertyPage() {
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="country">Country *</Label>
-                    <Input
-                      id="country"
-                      value={country}
-                      onChange={(event) => setCountry(event.target.value)}
-                      placeholder="Indonesia"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="zipCode">Postal/Zip Code</Label>
-                    <Input
-                      id="zipCode"
-                      value={zipCode}
-                      onChange={(event) => setZipCode(event.target.value)}
-                      placeholder="80361"
-                    />
-                  </div>
+                <div className="space-y-2">
+                  <Label htmlFor="zipCode">Postal/Zip Code</Label>
+                  <Input
+                    id="zipCode"
+                    value={zipCode}
+                    onChange={(event) => setZipCode(event.target.value)}
+                    placeholder="80361"
+                  />
                 </div>
                 {!isBusiness && <div className="space-y-2">
                   <Label htmlFor="rooms">Number of Rooms *</Label>
                   <Input
                     id="rooms"
-                    type="number"
-                    min="1"
-                    max="10000"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={5}
                     value={roomCount}
-                    onChange={(event) => setRoomCount(Number(event.target.value))}
+                    onChange={(event) =>
+                      setRoomCount(event.target.value.replace(/\D/g, "").slice(0, 5))
+                    }
                     required
                   />
                 </div>}
