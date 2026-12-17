@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { useAppMode } from "@/components/app-mode-provider"
 
 type PropertyRecord = {
   id: string
@@ -27,6 +28,8 @@ type PropertyResponse = {
 
 export function PropertySwitcher() {
   const { isMobile } = useSidebar()
+  const { mode } = useAppMode()
+  const isBusiness = mode === "business"
   const router = useRouter()
   const [properties, setProperties] = React.useState<PropertyRecord[]>([])
   const [activePropertyId, setActivePropertyId] = React.useState<string | null>(null)
@@ -91,10 +94,12 @@ export function PropertySwitcher() {
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">
-                  {activeProperty?.name ?? (isLoading ? "Loading properties..." : "No properties yet")}
+                  {activeProperty?.name ?? (isLoading
+                    ? `Loading ${isBusiness ? "businesses" : "properties"}...`
+                    : `No ${isBusiness ? "businesses" : "properties"} yet`)}
                 </span>
                 <span className="truncate text-xs">
-                  {activeProperty?.type ?? (error || "Add a property to get started")}
+                  {activeProperty ? (isBusiness ? "Business" : activeProperty.type) : (error || `Add a ${isBusiness ? "business" : "property"} to get started`)}
                 </span>
               </div>
               <ChevronsUpDown className="ml-auto" />
@@ -106,7 +111,9 @@ export function PropertySwitcher() {
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
           >
-            <DropdownMenuLabel className="text-xs text-muted-foreground">Properties</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs text-muted-foreground">
+              {isBusiness ? "Businesses" : "Properties"}
+            </DropdownMenuLabel>
             {properties.map((property) => (
               <DropdownMenuItem
                 key={property.id}
@@ -120,7 +127,7 @@ export function PropertySwitcher() {
               </DropdownMenuItem>
             ))}
             {!isLoading && !error && properties.length === 0 && (
-              <DropdownMenuItem disabled>No properties found</DropdownMenuItem>
+              <DropdownMenuItem disabled>No {isBusiness ? "businesses" : "properties"} found</DropdownMenuItem>
             )}
             {error && <DropdownMenuItem disabled>{error}</DropdownMenuItem>}
             <DropdownMenuSeparator />
@@ -131,7 +138,7 @@ export function PropertySwitcher() {
               <div className="flex size-6 items-center justify-center rounded-md border bg-background">
                 <Plus className="size-4" />
               </div>
-              <div className="font-medium">Add property</div>
+              <div className="font-medium">Add {isBusiness ? "business" : "property"}</div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

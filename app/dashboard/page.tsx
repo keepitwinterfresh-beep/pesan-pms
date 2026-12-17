@@ -406,8 +406,10 @@ export default function DashboardPage() {
       {/* User properties */}
       <Card>
         <CardHeader>
-          <CardTitle>Your Properties</CardTitle>
-          <CardDescription>Properties in your portfolio</CardDescription>
+          <CardTitle>Your {isBusiness ? "Businesses" : "Properties"}</CardTitle>
+          <CardDescription>
+            {isBusiness ? "Businesses in your portfolio" : "Properties in your portfolio"}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {propertiesLoading ? (
@@ -419,7 +421,7 @@ export default function DashboardPage() {
               <Building className="mx-auto h-8 w-8 text-muted-foreground" />
               <p className="mt-2 text-sm text-muted-foreground">You have not added any properties yet.</p>
               <Link href="/dashboard/properties" className="mt-2 inline-block text-sm font-medium text-primary hover:underline">
-                Add a property
+                Add a {isBusiness ? "business" : "property"}
               </Link>
             </div>
           ) : (
@@ -438,7 +440,9 @@ export default function DashboardPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-medium">{property.name}</h4>
-                      <p className="text-xs capitalize text-muted-foreground">{property.type}</p>
+                      <p className="text-xs capitalize text-muted-foreground">
+                        {isBusiness ? "business" : property.type}
+                      </p>
                     </div>
                   </div>
                   <p className="mt-3 text-sm text-muted-foreground">

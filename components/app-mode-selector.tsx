@@ -11,7 +11,7 @@ export function AppModeSelector() {
       <div className="w-full max-w-3xl space-y-8">
         <div className="text-center">
           <p className="text-sm font-semibold text-primary">P2L AMS</p>
-          <h1 className="mt-2 text-3xl font-bold">Choose your setup</h1>
+          <h1 className="mt-2 text-3xl font-bold">Choose your mode</h1>
           <p className="mt-2 text-muted-foreground">
             Select how you want P2L AMS to be organized on this computer.
           </p>

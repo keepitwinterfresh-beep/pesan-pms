@@ -27,10 +27,19 @@ const getNavMain = (isBusiness: boolean) => [
       isActive: true,
     },
     {
-      title: "Properties",
+      title: isBusiness ? "Businesses" : "Properties",
       url: "/dashboard/properties",
       icon: Building,
-      items: [
+      items: isBusiness ? [
+        {
+          title: "All Businesses",
+          url: "/dashboard/properties",
+        },
+        {
+          title: "Add Business",
+          url: "/dashboard/properties/add",
+        },
+      ] : [
         {
           title: "All Properties",
           url: "/dashboard/properties",

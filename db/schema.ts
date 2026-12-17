@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
 
 // Better Auth tables
 export const user = sqliteTable("user", {
@@ -92,7 +92,7 @@ export const rooms = sqliteTable('rooms', {
   rate: integer('rate').notNull(),
   description: text('description'),
   amenities: text('amenities'),
-  status: text('status').notNull().default('available'),
+  status: text('status').notNull().default('vacant_clean'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
@@ -143,6 +143,21 @@ export const payments = sqliteTable('payments', {
   status: text('status').notNull().default('completed'),
   transactionId: text('transaction_id'),
   notes: text('notes'),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+});
+
+export const sales = sqliteTable('sales', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  propertyId: text('property_id').references(() => properties.id, { onDelete: 'set null' }),
+  customerId: text('customer_id').references(() => guests.id, { onDelete: 'set null' }),
+  name: text('name').notNull(),
+  category: text('category').notNull(),
+  quantity: integer('quantity').notNull().default(1),
+  amount: real('amount').notNull(),
+  status: text('status').notNull().default('completed'),
+  description: text('description'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });

@@ -26,7 +26,6 @@ function runNode(args, env = process.env) {
 
 try {
   fs.rmSync(buildDataPath, { recursive: true, force: true })
-  fs.rmSync(path.join(root, 'release'), { recursive: true, force: true })
   fs.rmSync(path.join(root, '.next-desktop'), { recursive: true, force: true })
   fs.mkdirSync(templateDataPath, { recursive: true })
 

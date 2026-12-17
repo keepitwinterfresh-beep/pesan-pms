@@ -1,33 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { 
-  BedDouble, 
-  Edit, 
-  Filter, 
-  MoreHorizontal, 
-  Plus, 
-  Search, 
-  Trash2 
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  BedDouble,
+  LayoutGrid,
+  List,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
+import { useAppMode } from "@/components/app-mode-provider";
+import { BusinessSalesList } from "./business-sales-list";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -36,220 +37,361 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
-import { useAppMode } from "@/components/app-mode-provider";
+import {
+  isRoomStatus,
+  normalizeRoomStatus,
+  ROOM_STATUSES,
+  ROOM_STATUS_LABELS,
+  type RoomStatus,
+} from "@/lib/room-status";
 
-const rooms: {
-  id: number;
+type Room = {
+  id: string;
+  propertyId: string;
+  propertyName: string;
   name: string;
-  property: string;
   type: string;
   capacity: number;
-  price: number;
-  status: string;
-}[] = [];
+  rate: number;
+  description: string | null;
+  status: RoomStatus;
+};
 
-const properties: { id: number; name: string }[] = [];
+type RoomsResponse = {
+  rooms?: Array<Omit<Room, "status"> & { status: string }>;
+  error?: string;
+};
+
+type RoomActionResponse = {
+  error?: string;
+};
+
+const statusColorClasses: Record<RoomStatus, string> = {
+  occupied_clean: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  occupied_dirty: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  maintenance: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
+  reserved: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
+  vacant_dirty: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
+  vacant_clean: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200",
+};
 
 export default function RoomsPage() {
+  const { mode } = useAppMode();
+  const [rooms, setRooms] = useState<Room[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [propertyFilter, setPropertyFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const { mode } = useAppMode();
-  const isBusiness = mode === "business";
-  
-  // Filter rooms based on search term and filters
-  const filteredRooms = rooms.filter(room => {
-    // Search filter
-    const matchesSearch = 
-      room.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      room.property.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      room.type.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    // Property filter
-    const matchesProperty = propertyFilter === "all" || room.property === propertyFilter;
-    
-    // Status filter
-    const matchesStatus = statusFilter === "all" || room.status === statusFilter;
-    
-    return matchesSearch && matchesProperty && matchesStatus;
-  });
+  const [view, setView] = useState<"cards" | "list">("cards");
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRooms() {
+      if (mode === "business") {
+        setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+      setErrorMessage("");
+      try {
+        const response = await fetch("/api/rooms");
+        const result: RoomsResponse = await response.json();
+        if (!response.ok) throw new Error(result.error || "Failed to load rooms");
+        if (!Array.isArray(result.rooms)) throw new Error("The room list could not be read");
+        if (!cancelled) {
+          setRooms(
+            result.rooms.map((room) => ({
+              ...room,
+              status: normalizeRoomStatus(room.status),
+            })),
+          );
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setErrorMessage(error instanceof Error ? error.message : "Failed to load rooms");
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    void loadRooms();
+    return () => {
+      cancelled = true;
+    };
+  }, [mode]);
+
+  const propertyOptions = useMemo(
+    () =>
+      Array.from(
+        new Map(rooms.map((room) => [room.propertyId, room.propertyName])).entries(),
+        ([id, name]) => ({ id, name }),
+      ),
+    [rooms],
+  );
+
+  const filteredRooms = useMemo(() => {
+    const search = searchTerm.toLowerCase();
+    return rooms.filter((room) => {
+      const matchesSearch =
+        room.name.toLowerCase().includes(search) ||
+        room.propertyName.toLowerCase().includes(search) ||
+        room.type.toLowerCase().includes(search);
+      const matchesProperty = propertyFilter === "all" || room.propertyId === propertyFilter;
+      const matchesStatus = statusFilter === "all" || room.status === statusFilter;
+      return matchesSearch && matchesProperty && matchesStatus;
+    });
+  }, [rooms, searchTerm, propertyFilter, statusFilter]);
+
+  async function updateRoomStatus(roomId: string, status: RoomStatus) {
+    setErrorMessage("");
+    try {
+      const response = await fetch(`/api/rooms/${roomId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const result: RoomActionResponse = await response.json();
+      if (!response.ok) throw new Error(result.error || "Failed to update room status");
+      setRooms((current) =>
+        current.map((room) => (room.id === roomId ? { ...room, status } : room)),
+      );
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Failed to update room status");
+    }
+  }
+
+  async function deleteRoom(room: Room) {
+    if (!window.confirm(`Delete ${room.name}? This cannot be undone.`)) return;
+
+    setErrorMessage("");
+    try {
+      const response = await fetch(`/api/rooms/${room.id}`, { method: "DELETE" });
+      const result: RoomActionResponse = await response.json();
+      if (!response.ok) throw new Error(result.error || "Failed to delete room");
+      setRooms((current) => current.filter((item) => item.id !== room.id));
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Failed to delete room");
+    }
+  }
+
+  if (mode === "business") return <BusinessSalesList />;
+
+  function renderStatusSelect(room: Room) {
+    return (
+      <Select
+        value={room.status}
+        onValueChange={(value) => {
+          if (isRoomStatus(value)) void updateRoomStatus(room.id, value);
+        }}
+      >
+        <SelectTrigger aria-label={`Status for ${room.name}`} className="w-full min-w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {ROOM_STATUSES.map((status) => (
+            <SelectItem key={status} value={status}>
+              {ROOM_STATUS_LABELS[status]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-medium">{isBusiness ? "Sales" : "Rooms"}</h3>
-          <p className="text-sm text-muted-foreground">
-            {isBusiness ? "Manage your sales" : "Manage your rooms and accommodations"}
-          </p>
+          <h3 className="text-lg font-medium">Rooms</h3>
+          <p className="text-sm text-muted-foreground">Manage rooms, availability, and housekeeping status.</p>
         </div>
         <Button asChild>
           <Link href="/dashboard/rooms/add">
             <Plus className="mr-2 h-4 w-4" />
-            {isBusiness ? "Add Sale" : "Add Room"}
+            Add Room
           </Link>
         </Button>
       </div>
 
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex justify-between items-center">
-            <CardTitle>{isBusiness ? "All Sales" : "All Rooms"}</CardTitle>
-            <div className="flex space-x-2">
-              <div className="relative w-64">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle>All Rooms</CardTitle>
+              <CardDescription>
+                {isLoading ? "Loading rooms..." : `${filteredRooms.length} of ${rooms.length} rooms`}
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full sm:w-56">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder={`Search ${isBusiness ? "sales" : "rooms"}...`}
+                  placeholder="Search rooms..."
                   className="pl-8"
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(event) => setSearchTerm(event.target.value)}
                 />
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon">
-                    <Filter className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>{isBusiness ? "Filter Sales" : "Filter Rooms"}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <div className="p-2">
-                    <p className="text-xs font-medium mb-2">Property</p>
-                    <Select value={propertyFilter} onValueChange={setPropertyFilter}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select property" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Properties</SelectItem>
-                        {properties.map(property => (
-                          <SelectItem key={property.id} value={property.name}>
-                            {property.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <div className="p-2">
-                    <p className="text-xs font-medium mb-2">Status</p>
-                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Statuses</SelectItem>
-                        {isBusiness ? (
-                          <>
-                            <SelectItem value="completed">Completed</SelectItem>
-                            <SelectItem value="pending">Pending</SelectItem>
-                            <SelectItem value="cancelled">Cancelled</SelectItem>
-                          </>
-                        ) : (
-                          <>
-                            <SelectItem value="available">Available</SelectItem>
-                            <SelectItem value="occupied">Occupied</SelectItem>
-                            <SelectItem value="maintenance">Maintenance</SelectItem>
-                          </>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Select value={propertyFilter} onValueChange={setPropertyFilter}>
+                <SelectTrigger className="w-44">
+                  <SelectValue placeholder="All properties" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All properties</SelectItem>
+                  {propertyOptions.map((property) => (
+                    <SelectItem key={property.id} value={property.id}>
+                      {property.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-44">
+                  <SelectValue placeholder="All statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  {ROOM_STATUSES.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {ROOM_STATUS_LABELS[status]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="flex rounded-md border p-1" role="group" aria-label="Room view">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={view === "cards" ? "default" : "ghost"}
+                  aria-pressed={view === "cards"}
+                  aria-label="Card view"
+                  onClick={() => setView("cards")}
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={view === "list" ? "default" : "ghost"}
+                  aria-pressed={view === "list"}
+                  aria-label="List view"
+                  onClick={() => setView("list")}
+                >
+                  <List className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
-          <CardDescription>
-            You have {rooms.length} {isBusiness ? "sales" : "rooms"} in total
-          </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{isBusiness ? "Sale" : "Room Name"}</TableHead>
-                <TableHead>Property</TableHead>
-                <TableHead>{isBusiness ? "Category" : "Type"}</TableHead>
-                <TableHead>{isBusiness ? "Quantity" : "Capacity"}</TableHead>
-                <TableHead>{isBusiness ? "Amount" : "Price"}</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredRooms.map((room) => (
-                <TableRow key={room.id}>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center">
-                      <BedDouble className="mr-2 h-4 w-4" />
-                      {room.name}
-                    </div>
-                  </TableCell>
-                  <TableCell>{room.property}</TableCell>
-                  <TableCell>{room.type}</TableCell>
-                  <TableCell>{isBusiness ? room.capacity : `${room.capacity} guests`}</TableCell>
-                  <TableCell>{isBusiness ? `$${room.price}` : `$${room.price}/night`}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        room.status === "available"
-                          ? "default"
-                          : room.status === "occupied"
-                          ? "secondary"
-                          : "destructive"
-                      }
-                    >
-                      {room.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>
-                          <Link href={`/dashboard/rooms/${room.id}`} className="flex items-center w-full">
-                            View details
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Link href={`/dashboard/rooms/${room.id}/edit`} className="flex items-center w-full">
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive">
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {filteredRooms.length === 0 && (
+          {errorMessage && (
+            <p role="alert" className="mb-4 text-sm text-destructive">
+              {errorMessage}
+            </p>
+          )}
+
+          {isLoading ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Loading rooms...</p>
+          ) : filteredRooms.length === 0 ? (
+            <div className="py-10 text-center">
+              <BedDouble className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">
+                {rooms.length === 0 ? "No rooms yet. Add a room to get started." : "No rooms match your filters."}
+              </p>
+            </div>
+          ) : view === "list" ? (
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={7} className="py-6 text-center text-muted-foreground">
-                    No {isBusiness ? "sales" : "rooms"} yet.
-                  </TableCell>
+                  <TableHead>Room</TableHead>
+                  <TableHead>Property</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Capacity</TableHead>
+                  <TableHead>Rate</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="w-12 text-right">Delete</TableHead>
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredRooms.map((room) => (
+                  <TableRow key={room.id}>
+                    <TableCell className="font-medium">{room.name}</TableCell>
+                    <TableCell>{room.propertyName}</TableCell>
+                    <TableCell>{room.type}</TableCell>
+                    <TableCell>{room.capacity} guests</TableCell>
+                    <TableCell>${room.rate}/night</TableCell>
+                    <TableCell>{renderStatusSelect(room)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete ${room.name}`}
+                        onClick={() => void deleteRoom(room)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredRooms.map((room) => (
+                <Card key={room.id} className="rounded-2xl border shadow-sm">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-xl bg-muted p-3">
+                          <BedDouble className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-base">{room.name}</CardTitle>
+                          <CardDescription>{room.propertyName}</CardDescription>
+                        </div>
+                      </div>
+                      <Badge className={statusColorClasses[room.status]}>
+                        {ROOM_STATUS_LABELS[room.status]}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Type</p>
+                        <p className="font-medium">{room.type}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Capacity</p>
+                        <p className="font-medium">{room.capacity} guests</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Rate</p>
+                        <p className="font-medium">${room.rate}/night</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {renderStatusSelect(room)}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label={`Delete ${room.name}`}
+                        onClick={() => void deleteRoom(room)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

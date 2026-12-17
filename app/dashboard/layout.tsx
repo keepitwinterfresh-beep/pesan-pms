@@ -30,10 +30,12 @@ export default function DashboardLayout({
   const segments = pathname.split('/').filter(Boolean)
   const currentPage = segments.length > 1 ? segments[segments.length - 1] : 'overview'
   const isBusiness = mode === "business"
-  const pageTitle = isBusiness && pathname.startsWith("/dashboard/rooms")
-    ? pathname.endsWith("/add") ? "Add Sale" : "Sales"
-    : isBusiness && pathname.startsWith("/dashboard/guests")
-      ? pathname.endsWith("/add") ? "Add Customer" : "Customers"
+  const pageTitle = isBusiness && pathname.startsWith("/dashboard/properties")
+    ? pathname.endsWith("/add") ? "Add Business" : "Businesses"
+    : isBusiness && pathname.startsWith("/dashboard/rooms")
+      ? pathname.endsWith("/add") ? "Add Sale" : "Sales"
+      : isBusiness && pathname.startsWith("/dashboard/guests")
+        ? pathname.endsWith("/add") ? "Add Customer" : "Customers"
       : currentPage.charAt(0).toUpperCase() + currentPage.slice(1)
   return (
     <AuthGuard>

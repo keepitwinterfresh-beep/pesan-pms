@@ -35,6 +35,29 @@ try {
   sqlite.pragma('journal_mode = WAL');
   sqlite.pragma('synchronous = NORMAL');
   sqlite.pragma('foreign_keys = ON');
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS sales (
+      id TEXT PRIMARY KEY NOT NULL,
+      user_id TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+      property_id TEXT REFERENCES properties(id) ON DELETE SET NULL,
+      customer_id TEXT REFERENCES guests(id) ON DELETE SET NULL,
+      name TEXT NOT NULL,
+      category TEXT NOT NULL,
+      quantity INTEGER NOT NULL DEFAULT 1,
+      amount REAL NOT NULL,
+      status TEXT NOT NULL DEFAULT 'completed',
+      description TEXT,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS sales_user_id_idx ON sales(user_id);
+  `);
+  if (sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rooms'").get()) {
+    sqlite.exec(`
+      UPDATE rooms SET status = 'vacant_clean' WHERE status = 'available';
+      UPDATE rooms SET status = 'occupied_clean' WHERE status = 'occupied';
+    `);
+  }
 
   console.log(`Successfully connected to SQLite database at ${dbPath}`);
 } catch (error) {

@@ -21,10 +21,8 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { ArrowLeft, Upload, User } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useAppMode } from "@/components/app-mode-provider";
 
 export default function AddGuestPage() {
@@ -43,37 +41,48 @@ export default function AddGuestPage() {
   const [state, setState] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [country, setCountry] = useState("indonesia");
-  const [nationality, setNationality] = useState("indonesia");
-  const [dateOfBirth, setDateOfBirth] = useState("");
   const [notes, setNotes] = useState("");
-  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isBusiness) return;
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const response = await fetch("/api/contacts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: [firstName.trim(), lastName.trim()].filter(Boolean).join(" "),
+          email,
+          phone,
+          address,
+          city,
+          state,
+          country,
+          zipCode: postalCode,
+          idType,
+          idNumber,
+          notes,
+        }),
+      });
+      const result: { error?: string } = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || `Failed to save ${isBusiness ? "customer" : "guest"}`);
+      }
       router.push("/dashboard/guests");
-    }, 1500);
-  };
-
-  // Get initials for avatar
-  const getInitials = () => {
-    const firstInitial = firstName ? firstName[0] : "";
-    const lastInitial = lastName ? lastName[0] : "";
-    return (firstInitial + lastInitial).toUpperCase();
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : `Failed to save ${isBusiness ? "customer" : "guest"}`,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="space-y-6">
-      {isBusiness && (
-        <p role="status" className="rounded-md border bg-muted p-4 text-sm text-muted-foreground">
-          Business mode currently changes the interface labels. Customer records are not saved yet.
-        </p>
-      )}
+      {submitError && <p role="alert" className="text-sm text-destructive">{submitError}</p>}
 
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
@@ -95,8 +104,8 @@ export default function AddGuestPage() {
           <Button variant="outline" onClick={() => router.push("/dashboard/guests")}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting || isBusiness}>
-            {isSubmitting ? "Saving..." : isBusiness ? "Customer Entry Unavailable" : "Save Guest"}
+          <Button onClick={handleSubmit} disabled={isSubmitting}>
+            {isSubmitting ? "Saving..." : isBusiness ? "Save Customer" : "Save Guest"}
           </Button>
         </div>
       </div>
@@ -110,24 +119,12 @@ export default function AddGuestPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex justify-center mb-6">
-              <div className="text-center">
-                <Avatar className="h-24 w-24 mx-auto mb-4">
-                  <AvatarImage src="" alt={isBusiness ? "Customer" : "Guest"} />
-                  <AvatarFallback className="text-2xl">{getInitials()}</AvatarFallback>
-                </Avatar>
-                <Button variant="outline" size="sm" className="mt-2">
-                  <Upload className="mr-2 h-4 w-4" />
-                  Upload Photo
-                </Button>
-              </div>
-            </div>
-            
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name *</Label>
                 <Input 
                   id="firstName" 
+                  required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="John" 
@@ -137,6 +134,7 @@ export default function AddGuestPage() {
                 <Label htmlFor="lastName">Last Name *</Label>
                 <Input 
                   id="lastName" 
+                  required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Smith" 
@@ -149,6 +147,7 @@ export default function AddGuestPage() {
               <Input 
                 id="email" 
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="john.smith@example.com" 
@@ -159,6 +158,7 @@ export default function AddGuestPage() {
               <Label htmlFor="phone">Phone Number *</Label>
               <Input 
                 id="phone" 
+                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+1 (555) 123-4567" 
@@ -189,34 +189,6 @@ export default function AddGuestPage() {
                   placeholder="AB123456" 
                 />
               </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="dateOfBirth">Date of Birth</Label>
-              <Input 
-                id="dateOfBirth" 
-                type="date"
-                value={dateOfBirth}
-                onChange={(e) => setDateOfBirth(e.target.value)}
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="nationality">Nationality</Label>
-              <Select value={nationality} onValueChange={setNationality}>
-                <SelectTrigger id="nationality">
-                  <SelectValue placeholder="Select nationality" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="indonesia">Indonesia</SelectItem>
-                  <SelectItem value="malaysia">Malaysia</SelectItem>
-                  <SelectItem value="singapore">Singapore</SelectItem>
-                  <SelectItem value="usa">United States</SelectItem>
-                  <SelectItem value="uk">United Kingdom</SelectItem>
-                  <SelectItem value="australia">Australia</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
           </CardContent>
         </Card>
@@ -300,20 +272,10 @@ export default function AddGuestPage() {
               />
             </div>
             
-            <div className="flex items-center space-x-2 pt-4">
-              <Checkbox 
-                id="marketingConsent" 
-                checked={marketingConsent}
-                onCheckedChange={(checked) => setMarketingConsent(checked as boolean)}
-              />
-              <Label htmlFor="marketingConsent" className="text-sm">
-                {isBusiness ? "Customer" : "Guest"} agrees to receive marketing communications
-              </Label>
-            </div>
           </CardContent>
           <CardFooter className="flex justify-end">
-            <Button onClick={handleSubmit} disabled={isSubmitting || isBusiness}>
-              {isSubmitting ? "Saving..." : isBusiness ? "Customer Entry Unavailable" : "Save Guest"}
+            <Button onClick={handleSubmit} disabled={isSubmitting}>
+              {isSubmitting ? "Saving..." : isBusiness ? "Save Customer" : "Save Guest"}
             </Button>
           </CardFooter>
         </Card>

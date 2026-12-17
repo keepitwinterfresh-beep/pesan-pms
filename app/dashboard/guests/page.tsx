@@ -1,226 +1,158 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { 
-  Edit, 
-  MoreHorizontal, 
-  Plus, 
-  Search, 
-  Trash2, 
-  User,
-  UserPlus,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar
-} from "lucide-react";
+import { Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAppMode } from "@/components/app-mode-provider";
 
-const guests: {
-  id: number;
+type ContactRecord = {
+  id: string;
   name: string;
   email: string;
   phone: string;
-  address: string;
-  bookings: number;
-  lastStay: string;
-  status: string;
-  avatar: string;
-}[] = [];
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  createdAt: string;
+};
 
 export default function GuestsPage() {
-  const [searchTerm, setSearchTerm] = useState("");
   const { mode } = useAppMode();
   const isBusiness = mode === "business";
-  
-  // Filter guests based on search term
-  const filteredGuests = guests.filter(guest => 
-    guest.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    guest.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    guest.phone.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const [contacts, setContacts] = useState<ContactRecord[]>([]);
+  const [search, setSearch] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Format date to display in a more readable format
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "Never";
-    const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
+  useEffect(() => {
+    let cancelled = false;
 
-  // Get initials for avatar
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase();
-  };
+    async function loadContacts() {
+      try {
+        const response = await fetch("/api/contacts");
+        const result: { contacts?: ContactRecord[]; error?: string } = await response.json();
+        if (!response.ok) throw new Error(result.error || "Failed to load contacts");
+        if (!Array.isArray(result.contacts)) throw new Error("Contact list is invalid");
+        if (!cancelled) setContacts(result.contacts);
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Failed to load contacts");
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    void loadContacts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filteredContacts = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return contacts;
+    return contacts.filter((contact) =>
+      [contact.name, contact.email, contact.phone, contact.address, contact.city, contact.country]
+        .filter((value): value is string => Boolean(value))
+        .some((value) => value.toLowerCase().includes(query)),
+    );
+  }, [contacts, search]);
+
+  async function deleteContact(contact: ContactRecord) {
+    const label = isBusiness ? "customer" : "guest";
+    if (!window.confirm(`Delete ${label} "${contact.name}"?`)) return;
+    setError("");
+
+    try {
+      const response = await fetch(`/api/contacts/${encodeURIComponent(contact.id)}`, {
+        method: "DELETE",
+      });
+      const result: { error?: string } = await response.json();
+      if (!response.ok) throw new Error(result.error || `Failed to delete ${label}`);
+      setContacts((current) => current.filter((item) => item.id !== contact.id));
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : `Failed to delete ${label}`);
+    }
+  }
+
+  const noun = isBusiness ? "Customer" : "Guest";
+  const plural = isBusiness ? "Customers" : "Guests";
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-medium">{isBusiness ? "Customers" : "Guests"}</h3>
-          <p className="text-sm text-muted-foreground">
-            {isBusiness
-              ? "Manage your customer profiles and information"
-              : "Manage your guest profiles and information"}
-          </p>
+          <h3 className="text-lg font-medium">{plural}</h3>
+          <p className="text-sm text-muted-foreground">Manage {plural.toLowerCase()} and contact details.</p>
         </div>
         <Button asChild>
-          <Link href="/dashboard/guests/add">
-            <UserPlus className="mr-2 h-4 w-4" />
-            {isBusiness ? "Add Customer" : "Add Guest"}
-          </Link>
+          <Link href="/dashboard/guests/add"><UserPlus className="mr-2 h-4 w-4" />Add {noun}</Link>
         </Button>
       </div>
-
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex justify-between items-center">
-            <CardTitle>{isBusiness ? "All Customers" : "All Guests"}</CardTitle>
-            <div className="relative w-64">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder={`Search ${isBusiness ? "customers" : "guests"}...`}
-                className="pl-8"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
+          <div className="flex items-center justify-between gap-4">
+            <CardTitle>All {plural}</CardTitle>
+            <Input
+              className="max-w-64"
+              placeholder={`Search ${plural.toLowerCase()}...`}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
           </div>
-          <CardDescription>
-            You have {guests.length} {isBusiness ? "customers" : "guests"} in total
-          </CardDescription>
+          <CardDescription>{contacts.length} {plural.toLowerCase()}</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>{isBusiness ? "Sales" : "Bookings"}</TableHead>
-                <TableHead>{isBusiness ? "Last Purchase" : "Last Stay"}</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Added</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredGuests.map((guest) => (
-                <TableRow key={guest.id}>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center space-x-3">
-                      <Avatar>
-                        <AvatarImage src={guest.avatar} alt={guest.name} />
-                        <AvatarFallback>{getInitials(guest.name)}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">{guest.name}</div>
-                        <div className="text-sm text-muted-foreground truncate max-w-[200px]">
-                          {guest.address}
-                        </div>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="space-y-1">
-                      <div className="flex items-center text-sm">
-                        <Mail className="mr-2 h-3 w-3 text-muted-foreground" />
-                        {guest.email}
-                      </div>
-                      <div className="flex items-center text-sm">
-                        <Phone className="mr-2 h-3 w-3 text-muted-foreground" />
-                        {guest.phone}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>{guest.bookings}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center">
-                      <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
-                      {formatDate(guest.lastStay)}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={guest.status === "active" ? "default" : "secondary"}
-                    >
-                      {guest.status}
-                    </Badge>
-                  </TableCell>
+              {filteredContacts.map((contact) => (
+                <TableRow key={contact.id}>
+                  <TableCell className="font-medium">{contact.name}</TableCell>
+                  <TableCell>{contact.email}</TableCell>
+                  <TableCell>{contact.phone}</TableCell>
+                  <TableCell>{[contact.city, contact.country].filter(Boolean).join(", ") || "—"}</TableCell>
+                  <TableCell>{new Date(contact.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>
-                          <Link href={`/dashboard/guests/${guest.id}`} className="flex items-center w-full">
-                            <User className="mr-2 h-4 w-4" />
-                            View profile
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Link href={`/dashboard/guests/${guest.id}/edit`} className="flex items-center w-full">
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Link href={`/dashboard/bookings/new?guest=${guest.id}`} className="flex items-center w-full">
-                            <Plus className="mr-2 h-4 w-4" />
-                            New booking
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive">
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Delete ${noun.toLowerCase()} ${contact.name}`}
+                      onClick={() => void deleteContact(contact)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
-              {filteredGuests.length === 0 && (
+              {!isLoading && filteredContacts.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-6">
-                    <div className="flex flex-col items-center justify-center text-muted-foreground">
-                      <User className="h-8 w-8 mb-2" />
-                      <p>No {isBusiness ? "customers" : "guests"} found</p>
-                    </div>
+                  <TableCell colSpan={6} className="py-6 text-center text-muted-foreground">
+                    {contacts.length === 0
+                      ? `No ${plural.toLowerCase()} yet.`
+                      : `No ${plural.toLowerCase()} match your search.`}
+                  </TableCell>
+                </TableRow>
+              )}
+              {isLoading && (
+                <TableRow>
+                  <TableCell colSpan={6} className="py-6 text-center text-muted-foreground">
+                    Loading {plural.toLowerCase()}...
                   </TableCell>
                 </TableRow>
               )}

@@ -7,7 +7,7 @@
   <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-15.2.4-black" alt="Next.js"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-blue" alt="React"></a>
   <a href="https://bun.sh/"><img src="https://img.shields.io/badge/Bun-Latest-orange" alt="Bun"></a>
-  <a href="https://github.com/yourusername/pesan-pms/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome"></a>
+  <a href="https://github.com/keepitwinterfresh-beep/pesan-pms/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome"></a>
 </p>
 
 <p align="center">
@@ -21,9 +21,12 @@
 ## Features
 
 - **Dashboard Overview**: Get a quick glance at your property's performance
+- **Hotel and Business Modes**: Switch between hotel operations and business sales workflows
 - **Booking Management**: Handle reservations, check-ins, and check-outs
-- **Guest Management**: Store and manage guest information
-- **Room/Unit Management**: Track room availability and maintenance
+- **Guest and Customer Management**: Store and manage guest or customer records
+- **Room Board**: View hotel rooms as cards or a list and track six housekeeping statuses
+- **Sales Management**: Record, search, and remove business sales
+- **Printable Payment Receipts**: Print a receipt preview from the New Payment screen
 - **Staff Management**: Manage staff schedules and permissions
 - **Reporting**: Generate financial and occupancy reports
 - **Multi-property Support**: Manage multiple properties from a single dashboard
@@ -34,13 +37,13 @@
 - [x] Authentication system
 - [x] Dashboard UI with charts and reports
 - [ ] Property setup wizard
-- [ ] Room/unit inventory management
+- [x] Room inventory and housekeeping status categories
 - [ ] Booking calendar
 - [ ] Guest profiles
 - [ ] Invoicing and payments
 - [ ] Housekeeping management
 - [ ] Maintenance tracking
-- [ ] Channel manager integration
+- [ ] Channel manager integration (requires official OTA partner access)
 - [ ] API for third-party integrations
 - [ ] Mobile app
 - [ ] Multi-language support
@@ -59,7 +62,7 @@ There are two ways to use P2L AMS:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/pesan-pms.git
+git clone https://github.com/keepitwinterfresh-beep/pesan-pms.git
 cd pesan-pms
 
 # Install dependencies
@@ -91,7 +94,7 @@ After running these commands:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/pesan-pms.git
+git clone https://github.com/keepitwinterfresh-beep/pesan-pms.git
 cd pesan-pms
 
 # Create a .env file for Docker (or use the provided example)

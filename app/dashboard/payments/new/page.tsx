@@ -21,9 +21,10 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { ArrowLeft, CreditCard, Search, User } from "lucide-react";
+import { ArrowLeft, CreditCard, Printer, Search, User } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useAppMode } from "@/components/app-mode-provider";
 
 const bookings: {
   id: string;
@@ -41,6 +42,7 @@ const guests: { id: number; name: string; email: string }[] = [];
 
 export default function NewPaymentPage() {
   const router = useRouter();
+  const { mode } = useAppMode();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentType, setPaymentType] = useState("booking");
   const [selectedBooking, setSelectedBooking] = useState<string | undefined>();
@@ -66,7 +68,8 @@ export default function NewPaymentPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <>
+    <div className="space-y-6 print:hidden">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Button variant="outline" size="icon" asChild>
@@ -82,6 +85,17 @@ export default function NewPaymentPage() {
           </div>
         </div>
         <div className="flex space-x-2">
+          {mode === "hotel" && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!amount || Number(amount) <= 0}
+              onClick={() => window.print()}
+            >
+              <Printer className="mr-2 h-4 w-4" />
+              Print Receipt
+            </Button>
+          )}
           <Button variant="outline" onClick={() => router.push("/dashboard/payments")}>
             Cancel
           </Button>
@@ -367,5 +381,53 @@ export default function NewPaymentPage() {
         </Card>
       </div>
     </div>
+    {mode === "hotel" && (
+      <div className="hidden print:block p-8 text-black">
+        <h1 className="mb-1 text-2xl font-bold">Payment Receipt</h1>
+        <p className="mb-6 text-sm">Receipt preview · {new Date().toLocaleString()}</p>
+        <div className="space-y-3 border-y py-5">
+          <div className="flex justify-between">
+            <span>Payment type</span>
+            <span className="capitalize">{paymentType}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Booking</span>
+            <span>{selectedBookingDetails?.id || "Not selected"}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Guest</span>
+            <span>
+              {selectedBookingDetails?.guest ||
+                (selectedGuest
+                  ? guests.find((guest) => guest.id.toString() === selectedGuest)?.name
+                  : null) ||
+                "Not selected"}
+            </span>
+          </div>
+          {selectedBookingDetails && (
+            <>
+              <div className="flex justify-between">
+                <span>Property</span>
+                <span>{selectedBookingDetails.property}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Room</span>
+                <span>{selectedBookingDetails.room}</span>
+              </div>
+            </>
+          )}
+          <div className="flex justify-between">
+            <span>Payment method</span>
+            <span>{paymentMethod.replace("_", " ")}</span>
+          </div>
+          <div className="flex justify-between border-t pt-3 text-lg font-bold">
+            <span>Amount</span>
+            <span>${Number(amount || 0).toFixed(2)}</span>
+          </div>
+        </div>
+        {notes && <p className="mt-5">Notes: {notes}</p>}
+      </div>
+    )}
+    </>
   );
 }

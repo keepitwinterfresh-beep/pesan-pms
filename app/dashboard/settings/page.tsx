@@ -61,14 +61,20 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Application Setup</CardTitle>
-          <CardDescription>
-            Current setup: {mode === "business" ? "Business" : "Hotel"}
-          </CardDescription>
+          <CardDescription>Switch between Hotel and Business mode at any time.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button type="button" variant="outline" onClick={() => setMode(null)}>
-            Change setup
-          </Button>
+        <CardContent className="flex gap-2">
+          {(["hotel", "business"] as const).map((nextMode) => (
+            <Button
+              key={nextMode}
+              type="button"
+              variant={mode === nextMode ? "default" : "outline"}
+              aria-pressed={mode === nextMode}
+              onClick={() => setMode(nextMode)}
+            >
+              {nextMode === "hotel" ? "Hotel" : "Business"}
+            </Button>
+          ))}
         </CardContent>
       </Card>
 

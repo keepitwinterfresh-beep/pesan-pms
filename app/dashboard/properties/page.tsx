@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Building, Hotel, Home, Trash2 } from "lucide-react";
+import { useAppMode } from "@/components/app-mode-provider";
 
 type PropertyRecord = {
   id: string;
@@ -30,6 +31,8 @@ function isPropertyType(value: string): value is PropertyRecord["type"] {
 }
 
 export default function PropertiesPage() {
+  const { mode } = useAppMode();
+  const isBusiness = mode === "business";
   const [properties, setProperties] = useState<PropertyRecord[]>([]);
   const [name, setName] = useState("");
   const [type, setType] = useState<PropertyRecord["type"]>("hotel");
@@ -77,11 +80,11 @@ export default function PropertiesPage() {
       const response = await fetch("/api/properties", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, type, address, city, country, roomCount }),
+        body: JSON.stringify({ name, type: isBusiness ? "other" : type, address, city, country, roomCount }),
       });
       const result: PropertyResponse = await response.json();
       if (!response.ok || !result.property) {
-        throw new Error(result.error || "Failed to add property");
+        throw new Error(result.error || `Failed to add ${isBusiness ? "business" : "property"}`);
       }
 
       setProperties((current) => [result.property!, ...current]);
@@ -92,7 +95,7 @@ export default function PropertiesPage() {
       setCountry("");
       setRoomCount(1);
     } catch (addError) {
-      setError(addError instanceof Error ? addError.message : "Failed to add property");
+      setError(addError instanceof Error ? addError.message : `Failed to add ${isBusiness ? "business" : "property"}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -112,7 +115,7 @@ export default function PropertiesPage() {
       }
       setProperties((current) => current.filter((property) => property.id !== id));
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Failed to delete property");
+      setError(deleteError instanceof Error ? deleteError.message : `Failed to delete ${isBusiness ? "business" : "property"}`);
     } finally {
       setDeletingId(null);
     }
@@ -132,9 +135,9 @@ export default function PropertiesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-medium">Properties</h3>
+        <h3 className="text-lg font-medium">{isBusiness ? "Businesses" : "Properties"}</h3>
         <p className="text-sm text-muted-foreground">
-          Manage your properties and accommodations.
+          {isBusiness ? "Manage your businesses." : "Manage your properties and accommodations."}
         </p>
       </div>
 
@@ -143,9 +146,9 @@ export default function PropertiesPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Add New Property</CardTitle>
+            <CardTitle>{isBusiness ? "Add New Business" : "Add New Property"}</CardTitle>
             <CardDescription>
-              Add a property to your portfolio.{" "}
+              {isBusiness ? "Add a business to your portfolio. " : "Add a property to your portfolio. "}
               <Link href="/dashboard/properties/add" className="font-medium text-primary hover:underline">
                 Enter full details
               </Link>
@@ -154,16 +157,16 @@ export default function PropertiesPage() {
           <form onSubmit={handleAddProperty}>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="property-name">Property Name</Label>
+                <Label htmlFor="property-name">{isBusiness ? "Business Name" : "Property Name"}</Label>
                 <Input
                   id="property-name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Enter property name"
+                  placeholder={isBusiness ? "Enter business name" : "Enter property name"}
                   required
                 />
               </div>
-              <div className="space-y-2">
+              {!isBusiness && <div className="space-y-2">
                 <Label htmlFor="property-type">Property Type</Label>
                 <Select
                   value={type}
@@ -182,9 +185,9 @@ export default function PropertiesPage() {
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </div>}
               <div className="space-y-2">
-                <Label htmlFor="property-address">Address</Label>
+                <Label htmlFor="property-address">{isBusiness ? "Business Address" : "Address"}</Label>
                 <Input
                   id="property-address"
                   value={address}
@@ -213,7 +216,7 @@ export default function PropertiesPage() {
                   />
                 </div>
               </div>
-              <div className="space-y-2">
+              {!isBusiness && <div className="space-y-2">
                 <Label htmlFor="property-rooms">Number of Rooms</Label>
                 <Input
                   id="property-rooms"
@@ -224,26 +227,28 @@ export default function PropertiesPage() {
                   onChange={(event) => setRoomCount(Number(event.target.value))}
                   required
                 />
-              </div>
+              </div>}
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Add Property"}
+                {isSubmitting ? "Saving..." : `Add ${isBusiness ? "Business" : "Property"}`}
               </Button>
             </CardFooter>
           </form>
         </Card>
 
         <div className="space-y-4">
-          <h4 className="text-sm font-medium">Your Properties</h4>
+          <h4 className="text-sm font-medium">Your {isBusiness ? "Businesses" : "Properties"}</h4>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading properties...</p>
+            <p className="text-sm text-muted-foreground">
+              Loading {isBusiness ? "businesses" : "properties"}...
+            </p>
           ) : properties.length === 0 ? (
             <div className="rounded-lg border border-dashed p-8 text-center">
               <Building className="mx-auto h-8 w-8 text-muted-foreground" />
-              <h3 className="mt-2 text-sm font-medium">No properties</h3>
+              <h3 className="mt-2 text-sm font-medium">No {isBusiness ? "businesses" : "properties"}</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Add your first property to get started.
+                Add your first {isBusiness ? "business" : "property"} to get started.
               </p>
             </div>
           ) : (
@@ -258,7 +263,7 @@ export default function PropertiesPage() {
                         </div>
                         <div>
                           <CardTitle className="text-base">{property.name}</CardTitle>
-                          <CardDescription className="text-xs">{property.type}</CardDescription>
+                          <CardDescription className="text-xs">{isBusiness ? "Business" : property.type}</CardDescription>
                         </div>
                       </div>
                       <Button
@@ -278,7 +283,7 @@ export default function PropertiesPage() {
                       <p className="text-muted-foreground">
                         {property.address}, {property.city}, {property.country}
                       </p>
-                      <p className="mt-1">{property.roomCount} rooms</p>
+                      {!isBusiness && <p className="mt-1">{property.roomCount} rooms</p>}
                     </div>
                   </CardContent>
                 </Card>
